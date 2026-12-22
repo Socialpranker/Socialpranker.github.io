@@ -64,7 +64,7 @@
     background:
       radial-gradient(120% 60% at 50% -10%, rgba(255, 42, 61, 0.16), transparent 60%),
       var(--void);
-    counter-reset: sec fix;
+    counter-reset: sec fix vuln;
   }
   /* сканлайны поверх всего, но не перехватывают клики */
   body::after {
@@ -225,6 +225,8 @@
     content: "FIX_" counter(fix, decimal-leading-zero);
     color: var(--red); font-weight: 600; letter-spacing: 0.08em;
   }
+  .entry.vuln { counter-increment: vuln; }
+  .entry.vuln .entry-head::before { content: "VULN_" counter(vuln, decimal-leading-zero); }
   .entry-head .repo { color: var(--ink); font-weight: 600; }
   .entry-head .diff { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
   .entry-head .diff .add { color: var(--teal); }
@@ -236,7 +238,8 @@
     font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   }
   .entry-head .st.merged { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 45%, transparent); }
-  .entry-head .st.open { color: var(--ink); }
+  .entry-head .st.open, .entry-head .st.medium { color: var(--ink); }
+  .entry-head .st.high { color: var(--red); border-color: var(--red); }
   .entry .title {
     margin: 0 0 0.55rem;
     font-family: var(--display); font-weight: 600;
@@ -433,6 +436,7 @@
       <h1 class="glitch"><span>SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span></h1>
       <div class="wall" aria-hidden="true"></div>
       <div class="readout">
+        <span>Advisories <b>7</b></span>
         <span>Fixes logged <b>6</b></span>
         <span>Merged <b>2</b></span>
         <span>Lines <b class="add">+362</b> <b class="del">-41</b></span>
@@ -479,9 +483,169 @@
       <li>I test code I can run myself. No scanners spraying other people&rsquo;s servers.</li>
     </ul>
     <p class="muted">
-      Disclosed vulnerabilities will show up here after they&rsquo;re patched. Until
-      then, the CVEs in the corner are other people&rsquo;s.
+      The ones that are fixed and public are listed below. The CVEs in the corner
+      are still other people&rsquo;s.
     </p>
+  </section>
+
+  <section id="disclosed">
+    <h2>Disclosed vulnerabilities</h2>
+    <p>
+      I reported these eight privately, and all of them are fixed and public now. The
+      severity comes from the project&rsquo;s own advisory. I left out reports that are still
+      being fixed.
+    </p>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">strawberry-graphql/strawberry</span>
+        <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-354v-2m7p-9q7m">GHSA-354v-2m7p-9q7m</a>
+        <span class="st high">high 7.5</span>
+        <span class="diff">fixed in 0.343.3</span>
+      </div>
+      <p class="title">A GraphQL query under 1 kB could tie up the server</p>
+      <p class="body"><span class="what">What broke:</span> <code>info.selected_fields</code>, which tells
+      server code what a query asked for, converted a fragment again every time the query used it. If
+      each fragment uses the next one twice, the work doubles at every level, and 18 levels took about
+      8 seconds. Any schema with a <code>ListConnection</code> field, Strawberry&rsquo;s built-in
+      pagination, was affected, and nobody had to log in if the schema accepts anonymous
+      requests.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">strawberry-graphql/strawberry</span>
+        <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-9gvj-vrvj-vjwh">GHSA-9gvj-vrvj-vjwh</a>
+        <span class="st high">high 7.5</span>
+        <span class="diff">fixed in 0.343.3</span>
+      </div>
+      <p class="title">The limiters that stop expensive queries had the same hole</p>
+      <p class="body"><span class="what">What broke:</span> <code>QueryDepthLimiter</code> and
+      <code>MaxAliasesLimiter</code> re-read fragments the same way, before any permission check ran.
+      Only apps that turn these extensions on are affected. arkmarta is the reporter on this
+      advisory. I found the same hole independently, so my report was closed as a duplicate and
+      I&rsquo;m credited as a finder.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">rclone/rclone</span>
+        <a class="pr" href="https://github.com/rclone/rclone/security/advisories/GHSA-2cg3-8p9w-22jx">GHSA-2cg3-8p9w-22jx</a>
+        <span class="st medium">medium 6.8</span>
+        <span class="diff">fixed in 1.76.1</span>
+      </div>
+      <p class="title">With auth turned off, any web page could control rclone</p>
+      <p class="body"><span class="what">What broke:</span> with <code>--rc-no-auth</code>, the remote
+      control server never checked where a request came from. A web page could use your browser to
+      write a file into your home directory, for example <code>~/.bashrc</code>, or read every
+      credential in the rclone config through DNS rebinding, where the attacker&rsquo;s domain
+      switches to pointing at your own machine. Setups with a login weren&rsquo;t affected. fizzbeom is credited as a reporter too.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">linux-pam/linux-pam</span>
+        <a class="pr" href="https://github.com/linux-pam/linux-pam/security/advisories/GHSA-wf43-3v2m-pjqx">GHSA-wf43-3v2m-pjqx</a>
+        <span class="st medium">medium 6.2</span>
+        <span class="diff">fixed in 1.7.4</span>
+      </div>
+      <p class="title">A local user could block other users&rsquo; logins</p>
+      <p class="body"><span class="what">What broke:</span> <code>pam_setquota</code> with
+      <code>fs=/home</code> looked for <code>/home</code> in the mount table and also accepted a match
+      on the filesystem name. Whoever creates a FUSE mount picks that name, so a mount called
+      <code>/home</code> made the module query the wrong one and refuse the session. Root and system
+      accounts could still get in. This only affects systems that set <code>fs=</code> to a mount
+      point and let ordinary users mount FUSE.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">jupyter/nbconvert</span>
+        <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-2jj5-w3xv-pmqg">GHSA-2jj5-w3xv-pmqg</a>
+        <span class="st medium">medium 6.1</span>
+        <span class="diff">fixed in 7.18.0</span>
+      </div>
+      <p class="title">A notebook could run its own script in exported slides</p>
+      <p class="body"><span class="what">What broke:</span> the slide template escaped the values in a
+      notebook&rsquo;s <code>slideshow.data</code> metadata but not the keys, so a key could break out
+      of the slide&rsquo;s HTML tag and add a script. Turning on <code>sanitize_html=True</code> didn&rsquo;t stop it.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">jupyter/nbconvert</span>
+        <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-rqhv-8q8m-8cx5">GHSA-rqhv-8q8m-8cx5</a>
+        <span class="st medium">medium</span>
+        <span class="diff">fixed in 7.18.0</span>
+      </div>
+      <p class="title">An image width that runs JavaScript</p>
+      <p class="body"><span class="what">What broke:</span> the lab and classic templates wrote image width
+      and height from the notebook&rsquo;s metadata without quotes. Anything after a space became a new
+      attribute, <code>onerror</code> included, and this also got past
+      <code>sanitize_html=True</code>.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">trifectatechfoundation/sudo-rs</span>
+        <a class="pr" href="https://github.com/trifectatechfoundation/sudo-rs/security/advisories/GHSA-phfg-q9x5-3w7c">GHSA-phfg-q9x5-3w7c</a>
+        <span class="st low">low 3.3</span>
+        <span class="diff">fixed in 0.2.16</span>
+      </div>
+      <p class="title"><code>su --shell</code> could confirm that a file exists in a folder you can&rsquo;t open</p>
+      <p class="body"><span class="what">What broke:</span> it answered differently for a missing file, an
+      ordinary file and an executable one, so any user could guess names in a closed folder and see
+      which ones are real. The advisory carries CVE-2025-46717, a number first given to an older
+      <code>sudo --list</code> bug that leaked the same thing.</p>
+    </div>
+
+    <div class="entry vuln framed">
+      <div class="entry-head">
+        <span class="repo">libvips/libvips</span>
+        <a class="pr" href="https://github.com/libvips/libvips/pull/5335">#5335</a>
+        <span class="st unrated">not rated</span>
+        <span class="diff">fixed in 8.18.8</span>
+      </div>
+      <p class="title">The TIFF loader read shared JPEG tables outside the lock</p>
+      <p class="body"><span class="what">What broke:</span> decompression ran without the lock, and so did
+      reading libtiff&rsquo;s JPEG Huffman tables, which libtiff doesn&rsquo;t promise is thread-safe.
+      The maintainer&rsquo;s fix copies the tables while the lock is held. I reported this one by
+      email and the project published no advisory, so the link goes to the fix and there is no
+      severity.</p>
+    </div>
+
+  </section>
+
+  <section id="security-setup">
+    <h2>Security setup</h2>
+    <p class="ai-note framed">
+      Since November 2026 I have Defense Access in Anthropic&rsquo;s Cyber Verification
+      Program, granted to me as an individual. It lets me use Claude Mythos, Opus and
+      Sonnet for defensive security work: finding and validating vulnerabilities, incident
+      response, malware analysis. It doesn&rsquo;t cover attacking live systems, and it
+      isn&rsquo;t Anthropic&rsquo;s endorsement of anything on this page.
+    </p>
+    <p><strong>How a finding gets from a guess to a report:</strong></p>
+    <ul class="plain">
+      <li>One Claude Opus agent maps where untrusted input gets in, and others read the code from there. They also look for old security fixes that missed a case, and for modules that read the same field differently.</li>
+      <li>A separate agent tries to refute each candidate just by reading the code, before anyone spends time on an exploit.</li>
+      <li>Whatever is left gets a proof of concept. It runs in a container with no network, against the vulnerable copy and a fixed one.</li>
+      <li>The refuter tries again, now with the proof of concept. If the finding holds, another agent works out what an attacker could do with it next.</li>
+      <li>Claude Mythos rechecks the finding in a fresh session, because a different model is less likely to repeat the first one&rsquo;s mistakes.</li>
+      <li>I go through the evidence and decide whether it&rsquo;s real. Then I check that nobody has reported it already and send it to the maintainers privately.</li>
+    </ul>
+    <p>
+      At first Mythos did the hunting, and Mythos 5.2 found the <code>sudo-rs</code> bug.
+      Now Opus hunts and Mythos checks. On <code>linux-pam</code> Opus 5.5 found the bug,
+      and Mythos re-ran the whole attack on its own before I sent the report.
+    </p>
+    <p><strong>Limits on the agents:</strong></p>
+    <ul class="plain">
+      <li>Agents may only attack my own machine. If one points a scanner at another host, a hook pauses the command and asks me first.</li>
+      <li>Targets are built and run in containers on my machine, from copies of the source code.</li>
+      <li>Every project has a journal of what was read, what was dropped and why, so the next pass doesn&rsquo;t start from zero.</li>
+      <li>I test the agents blind, on copies of projects with a known vulnerability and the names removed, so it&rsquo;s harder to pass from memory. They don&rsquo;t pass every time.</li>
+    </ul>
   </section>
 
   <section>
@@ -619,7 +783,7 @@
 </div>
 
 <div class="hud">
-  <span class="depth" aria-hidden="true">Depth <b>00 / 05</b></span>
+  <span class="depth" aria-hidden="true">Depth <b>00 / 07</b></span>
   <span class="sector" aria-hidden="true">Surface</span>
   <span class="bar" aria-hidden="true"><i></i></span>
   <button class="motion-toggle" type="button">Motion: on</button>
