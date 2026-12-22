@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- направление: hud-scifi, одна красная краска («стена файрвола»), бирюза только на + в диффах; mono только на данных, проза гротеском -->
+<!-- WHY: направление: hud-scifi, одна красная краска («стена файрвола»), бирюза значит «исправлено»: заплатки, версии с фиксом, + в диффах; mono только на данных, проза гротеском -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -26,7 +26,7 @@
       var pref = localStorage.getItem('ion-motion');
       var motion = pref ? pref === 'on' : !reduce;
       if (motion) d.classList.add('motion');
-      if (motion && !sessionStorage.getItem('ion-jacked')) {
+      if (motion && !location.hash && !sessionStorage.getItem('ion-jacked')) {
         d.classList.add('jack');
         setTimeout(function () { d.classList.remove('jack'); }, 9000);
       }
@@ -50,6 +50,8 @@
     --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
     --sans: "Barlow", "Helvetica Neue", Arial, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --gutter: clamp(1rem, 3vw, 3rem);
+    --strip: 2.4rem;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--void); }
@@ -61,22 +63,21 @@
     font-size: 18px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-    background:
-      radial-gradient(120% 60% at 50% -10%, rgba(255, 42, 61, 0.16), transparent 60%),
-      var(--void);
+    background: var(--void);
     counter-reset: sec fix vuln;
   }
-  /* сканлайны поверх всего, но не перехватывают клики */
+  html.js body { padding-bottom: var(--strip); }
   body::after {
     content: "";
     position: fixed; inset: 0;
     pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px);
     z-index: 10;
   }
   ::selection { background: var(--red); color: var(--void); }
 
-  .wrap { position: relative; z-index: 1; max-width: 50rem; margin: 0 auto; padding: 0 1.5rem; }
+  .wrap { position: relative; z-index: 1; max-width: 79rem; margin: 0 auto; padding: 0 1.5rem; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   a { color: var(--red); text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -85,31 +86,85 @@
     font-family: var(--mono); font-size: 0.86em;
     color: var(--ink); background: rgba(255, 42, 61, 0.1);
     padding: 0.05em 0.3em;
+    overflow-wrap: anywhere;
   }
 
-  /* статус-строка: всё в ней — настоящие данные страницы */
+  .stage { position: relative; z-index: 1; }
+  .stage-view {
+    position: relative;
+    height: 100vh; height: 100svh; min-height: 35rem;
+    overflow: hidden;
+  }
+  html.gl.motion .stage { height: 210vh; height: 210svh; }
+  html.gl.motion .stage-view { position: sticky; top: 0; }
+  #wall { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+  html.gl #wall { display: block; }
+  html:not(.gl) .stage-view {
+    background:
+      radial-gradient(90% 70% at 60% 20%, rgba(255, 42, 61, 0.22), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='68'%3E%3Cpath d='M0 0H80M0 34H80M20 0V34M60 34V68' stroke='%232a1a1c' stroke-width='3' fill='none'/%3E%3C/svg%3E"),
+      var(--panel);
+  }
+  .stage-view::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(5, 3, 4, 0.94) 0, rgba(5, 3, 4, 0.72) 30%, transparent 58%),
+      linear-gradient(to bottom, rgba(5, 3, 4, 0.8) 0, transparent 14%);
+    opacity: var(--shade, 1);
+  }
+  .stage-ui {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 0 var(--gutter) calc(var(--strip) + 1.5rem);
+  }
+
   .statusbar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1.6rem;
     padding: 1.1rem 0 0.7rem;
-    border-bottom: 1px solid var(--blood);
-    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--muted);
   }
+  .statusbar .live { color: var(--ink); }
   .statusbar .live::before {
     content: ""; display: inline-block; width: 0.5em; height: 0.5em;
     margin-right: 0.6em; background: var(--red); vertical-align: 0.05em;
   }
-  .statusbar a { color: var(--muted); }
+  .statusbar a { color: var(--ink); }
   .statusbar a:hover { color: var(--red); }
+  .readout { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
+  .readout b { color: var(--ink); font-weight: 600; }
+  .readout .add { color: var(--teal); }
+  .readout .del { color: var(--red); }
 
-  /* hero: имя на всю ширину, глитч-срез — подпись страницы */
-  .hero { padding: 2.5rem 0 0; }
+  .holes { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+  .hole { display: block; color: var(--ink); }
+  .hole:hover { text-decoration: none; }
+  .tag {
+    font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; white-space: nowrap;
+    padding: 0.1rem 0.45rem; background: rgba(5, 3, 4, 0.82); color: var(--ink);
+  }
+  .tag b { font-weight: 600; color: var(--teal); }
+  html.placed .hole { position: absolute; left: 0; top: 0; opacity: 0; }
+  html.placed .hole.set { opacity: 1; transition: opacity 0.35s ease-out; }
+  html.placed .tag { position: absolute; left: 50%; top: calc(100% + 0.35rem); transform: translateX(-50%); }
+  html.placed:not(.gl) .hole { border: 2px solid color-mix(in srgb, var(--teal) 60%, transparent); }
+  .hole.on .tag { background: var(--red); color: var(--void); }
+  .hole.on .tag b { color: var(--void); }
+
+  .caption { display: grid; max-width: 46rem; min-height: 1.65em; margin-bottom: 0.9rem; font-size: 1.05rem; line-height: 1.5; }
+  .caption > p { grid-area: 1 / 1; margin: 0; align-self: end; transition: opacity 0.2s ease-out; }
+  .hint { color: #ddd1d2; }
+  .breach-note { opacity: 0; }
+  .breach-note .id { margin-right: 0.9em; font-family: var(--mono); font-size: 0.82em; font-weight: 600; color: var(--red); }
+  .caption.live .hint { opacity: 0; }
+  .caption.live .breach-note { opacity: 1; }
+
   .glitch {
-    position: relative; display: inline-block;
-    margin: 0;
+    position: relative; display: block; width: max-content;
+    margin: 0 0 0 -0.03em;
     font-family: var(--display); font-weight: 700;
-    font-size: clamp(3.4rem, 16.5vw, 8.6rem);
-    line-height: 0.86; letter-spacing: -0.01em;
+    font-size: min(calc((100vw - 2 * var(--gutter)) / 4.95), 30vh);
+    line-height: 0.8; letter-spacing: -0.01em;
     color: var(--ink);
     cursor: default;
   }
@@ -120,7 +175,6 @@
   }
   .glitch .g-layer:nth-of-type(2) { color: var(--red); }
   .glitch .g-layer:nth-of-type(3) { color: var(--blood); }
-  /* класс motion ставит скрипт в head: учитывает reduced-motion и кнопку выключения */
   html.motion.ready .glitch .g-layer:nth-of-type(2) { animation: slice-a 0.7s steps(1) 0.25s 1; }
   html.motion.ready .glitch .g-layer:nth-of-type(3) { animation: slice-b 0.7s steps(1) 0.25s 1; }
   html.motion .glitch:hover .g-layer:nth-of-type(2) { animation: slice-a2 0.5s steps(1) 1; }
@@ -141,51 +195,41 @@
     80%  { visibility: visible; clip-path: inset(85% 0 2% 0);  transform: translate(0.04em, 0); }
     100% { visibility: hidden; }
   }
-  /* те же кадры под другим именем, чтобы hover перезапускал анимацию */
   @keyframes slice-a2 { 0%, 99% { visibility: visible; } 0% { clip-path: inset(40% 0 45% 0); transform: translate(0.06em, 0); } 33% { clip-path: inset(10% 0 78% 0); transform: translate(-0.05em, 0); } 66% { clip-path: inset(66% 0 18% 0); transform: translate(0.03em, 0); } 100% { visibility: hidden; } }
   @keyframes slice-b2 { 0%, 99% { visibility: visible; } 0% { clip-path: inset(75% 0 8% 0); transform: translate(-0.06em, 0); } 33% { clip-path: inset(28% 0 58% 0); transform: translate(0.05em, 0); } 66% { clip-path: inset(5% 0 82% 0); transform: translate(-0.03em, 0); } 100% { visibility: hidden; } }
 
-  /* стена: красная полоса с делениями под именем */
-  .wall {
-    height: 0.6rem; margin: 1.1rem 0 0;
-    background:
-      repeating-linear-gradient(90deg, var(--void) 0 2px, transparent 2px 14px),
-      linear-gradient(90deg, var(--red) 0 38%, var(--blood) 38% 71%, var(--red) 71% 79%, var(--blood) 79%);
-  }
-  .readout {
-    display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem;
-    margin-top: 0.7rem;
-    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--muted);
-  }
-  .readout b { color: var(--ink); font-weight: 600; }
-  .readout .add { color: var(--teal); }
-  .readout .del { color: var(--red); }
+  .pitch { margin: 1.6rem 0 0; max-width: 46rem; font-size: clamp(1.06rem, 1.6vw, 1.35rem); line-height: 1.45; }
 
   .lede {
-    font-size: clamp(1.2rem, 2.6vw, 1.45rem); line-height: 1.5;
-    margin: 2.4rem 0 0; max-width: 40rem;
+    margin: clamp(4rem, 14vh, 9rem) 0 0; max-width: 58rem;
+    font-size: clamp(1.5rem, 3.5vw, 2.7rem); line-height: 1.28; font-weight: 500;
+    letter-spacing: -0.01em; text-wrap: pretty;
   }
+  html.gl.motion .lede { margin-top: -16vh; }
   .lede em { font-style: normal; color: var(--red); }
 
-  section { margin-top: 4.2rem; counter-increment: sec; }
+  section { margin-top: clamp(5rem, 11vw, 9.5rem); counter-increment: sec; }
   h2 {
-    display: flex; align-items: baseline; gap: 0.9rem;
-    margin: 0 0 1.5rem; padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--line);
+    margin: 0 0 1.6rem;
     font-family: var(--display); font-weight: 600;
-    font-size: 1.9rem; line-height: 1.1; letter-spacing: 0.02em; text-transform: uppercase;
+    font-size: clamp(2.5rem, 10vw, 3.3rem); line-height: 0.94; text-transform: uppercase;
+    text-wrap: balance;
   }
   h2::before {
     content: "//" counter(sec, decimal-leading-zero);
-    font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
+    display: block; margin-bottom: 0.8rem;
+    font-family: var(--mono); font-size: 0.8rem; font-weight: 600; line-height: 1;
     letter-spacing: 0.1em; color: var(--red);
+  }
+  @media (min-width: 1000px) {
+    section { display: grid; grid-template-columns: 19rem minmax(0, 1fr); column-gap: 4.5rem; align-items: start; }
+    section > * { grid-column: 2; }
+    section > h2 { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 3rem; font-size: 3.1rem; }
   }
   p { margin: 0 0 1.1rem; }
   p strong { font-weight: 600; color: var(--ink); }
   .muted { color: var(--muted); }
 
-  /* рамка-прицел: две угловые засечки */
   .framed { position: relative; }
   .framed::before, .framed::after {
     content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
@@ -208,14 +252,31 @@
     font-family: var(--mono); font-weight: 600; color: var(--red);
   }
 
-  /* журнал: записи-панели с индексом и диффом */
-  .entry {
-    counter-increment: fix;
-    margin: 0 0 1.1rem; padding: 1.2rem 1.3rem 1.3rem;
-    background: var(--panel); border: 1px solid var(--line);
-    transition: border-color 0.2s;
+  .path { position: relative; margin: 0.4rem 0 2.6rem; padding: 0; list-style: none; }
+  .path::before, .path::after {
+    content: ""; position: absolute; left: 0.5rem; top: 0.9rem; bottom: 2.4rem; width: 2px;
+    background: var(--line);
   }
-  .entry:hover { border-color: var(--blood); }
+  .path::after { background: var(--red); transform-origin: top; }
+  html.motion .path { view-timeline: --path block; }
+  @supports (animation-timeline: view()) {
+    html.motion .path::after { animation: run-down linear both; animation-timeline: --path; animation-range: cover 25% cover 75%; }
+  }
+  @keyframes run-down { from { transform: scaleY(0); } }
+  .path li { position: relative; padding: 0 0 1.7rem 3rem; font-size: 1rem; line-height: 1.58; }
+  .path li::before {
+    content: ""; position: absolute; z-index: 1; left: 0; top: 0.42rem;
+    width: calc(1rem + 2px); height: calc(1rem + 2px);
+    background: var(--void); border: 2px solid var(--red);
+  }
+  .path li:last-child { padding-bottom: 0; }
+  .path li:last-child::before { background: var(--red); }
+  .path .who {
+    display: block; margin-bottom: 0.15rem;
+    font-family: var(--display); font-weight: 600; font-size: 1.55rem; line-height: 1.15;
+  }
+
+  .entry { counter-increment: fix; transition: border-color 0.2s; }
   .entry-head {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem;
     margin-bottom: 0.6rem;
@@ -225,79 +286,98 @@
     content: "FIX_" counter(fix, decimal-leading-zero);
     color: var(--red); font-weight: 600; letter-spacing: 0.08em;
   }
-  .entry.vuln { counter-increment: vuln; }
-  .entry.vuln .entry-head::before { content: "VULN_" counter(vuln, decimal-leading-zero); }
   .entry-head .repo { color: var(--ink); font-weight: 600; }
-  .entry-head .diff { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .entry-head .diff .add { color: var(--teal); }
-  .entry-head .diff .del { color: var(--red); }
   .entry-head .pr { color: var(--muted); }
   .entry-head .pr:hover { color: var(--red); }
   .entry-head .st {
     padding: 0.05rem 0.4rem; border: 1px solid var(--line);
-    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
   }
   .entry-head .st.merged { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 45%, transparent); }
-  .entry-head .st.open, .entry-head .st.medium { color: var(--ink); }
-  .entry-head .st.high { color: var(--red); border-color: var(--red); }
+  .entry-head .st.open { color: var(--ink); }
+  .entry-head .fixed { margin-left: auto; color: var(--teal); }
   .entry .title {
     margin: 0 0 0.55rem;
     font-family: var(--display); font-weight: 600;
-    font-size: 1.45rem; line-height: 1.2; letter-spacing: 0.01em;
+    font-size: 1.75rem; line-height: 1.12; text-wrap: balance;
   }
-  .entry .title code { font-size: 0.8em; }
+  .entry .title code { font-size: 0.78em; }
   .entry .body { margin: 0; font-size: 1rem; line-height: 1.6; }
-  .entry .body .what {
-    font-family: var(--mono); font-size: 0.74rem; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase; color: var(--red);
-  }
+  .entry .body .what { font-weight: 600; color: var(--red); }
 
-  /* записи «расшифровываются» при входе в экран; без поддержки или без движения видны сразу */
+  .entry.vuln {
+    counter-increment: vuln;
+    display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0 2rem;
+    margin: 0 0 1.2rem; padding: 1.6rem 1.7rem 1.7rem;
+    scroll-margin-top: 14vh;
+    background: rgba(13, 8, 9, 0.94); border: 1px solid var(--line);
+  }
+  .entry.vuln:hover { border-color: var(--blood); }
+  .entry.vuln:target { border-color: var(--red); }
+  .entry.vuln .entry-head::before { content: "VULN_" counter(vuln, decimal-leading-zero); }
+  .score { font-family: var(--display); font-weight: 600; }
+  .score b { display: block; font-weight: 700; font-size: 6.4rem; line-height: 0.76; letter-spacing: -0.03em; }
+  .score b.word { font-size: 2.7rem; line-height: 0.92; letter-spacing: 0; color: var(--muted); }
+  .score span { display: block; margin-top: 0.75rem; font-size: 1.35rem; line-height: 1; }
+  .score.high b, .score.high span { color: var(--red); }
+  .score.low b, .score.low span { color: var(--muted); }
+  .meter {
+    display: block; height: 0.6rem; margin-top: 0.7rem;
+    background: linear-gradient(90deg, currentColor calc(var(--s) * 10%), var(--line) 0);
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent 0 10%);
+    mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent 0 10%);
+  }
+  .score.high .meter { color: var(--red); }
+  .score.low .meter { color: var(--muted); }
+
+  .entry.fix { padding: 1.7rem 0 1.8rem; border-top: 1px solid var(--line); }
+  .entry.fix:last-child { border-bottom: 1px solid var(--line); }
+  .diff { display: flex; align-items: center; gap: 0.55rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .diff .add { color: var(--teal); }
+  .diff .del { color: var(--red); }
+  .diff i { display: block; height: 0.6rem; width: calc((var(--a) + var(--d)) * 1px); background: linear-gradient(90deg, var(--teal) calc(var(--a) * 1px), var(--red) 0); }
+
   @supports (animation-timeline: view()) {
     html.motion .entry {
       animation: decrypt linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 0% entry 45%;
     }
   }
   @keyframes decrypt {
-    from { clip-path: inset(0 0 100% 0); opacity: 0.3; border-color: var(--red); }
-    to   { clip-path: inset(0 0 0 0);    opacity: 1; }
+    from { clip-path: inset(0 0 100% 0); opacity: 0.3; }
+    to   { clip-path: inset(0); opacity: 1; }
   }
 
   footer {
-    margin: 4.5rem 0 0; padding: 1rem 0 2.5rem;
+    margin: 6rem 0 0; padding: 1.1rem 0 2.5rem;
     border-top: 1px solid var(--blood);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem;
-    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--muted);
   }
   footer a { color: var(--muted); }
   footer a:hover { color: var(--red); }
 
-  /* ---- старая сеть: туннель на canvas за контентом */
   #net { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-  /* интро: пока идёт подключение, страница скрыта под заставкой */
   html.jack { overflow: hidden; }
-  html.jack .wrap, html.jack .hud { visibility: hidden; }
+  html.jack .wrap, html.jack .hud, html.jack .stage-ui { visibility: hidden; }
   .jack-screen {
     position: fixed; inset: 0; z-index: 50;
     display: grid; align-content: end;
-    padding: 1.5rem clamp(1.2rem, 6vw, 4rem) clamp(2rem, 8vh, 4rem);
-    background: radial-gradient(ellipse at 50% 42%, transparent 0 25%, rgba(5, 3, 4, 0.88) 70%);
-    font-family: var(--mono); font-size: clamp(0.66rem, 1.6vw, 0.86rem); line-height: 1.75;
+    padding: 1.5rem var(--gutter) clamp(2rem, 8vh, 4rem);
+    background: linear-gradient(to top, rgba(5, 3, 4, 0.92), transparent 60%);
+    font-family: var(--mono); font-size: clamp(0.72rem, 1.6vw, 0.86rem); line-height: 1.75;
     color: var(--muted);
   }
   .jack-screen pre { margin: 0; font: inherit; white-space: pre-wrap; }
   .jack-screen .ok { color: var(--teal); }
-  .jack-screen .warn { color: var(--red); }
-  .jack-screen .hot { color: var(--ink); }
   .jack-skip {
-    position: absolute; top: 1.1rem; right: clamp(1.2rem, 6vw, 4rem);
-    font: inherit; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--muted); background: rgba(5, 3, 4, 0.7);
-    border: 1px solid var(--line); padding: 0.4rem 0.7rem; cursor: pointer;
+    position: absolute; top: 1.1rem; right: var(--gutter);
+    font: inherit; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink); background: rgba(5, 3, 4, 0.8);
+    border: 1px solid var(--line); padding: 0.5rem 0.8rem; cursor: pointer;
   }
   .jack-skip:hover, .jack-skip:focus-visible { color: var(--red); border-color: var(--red); outline: none; }
   .jack-screen.out { animation: jack-out 0.5s steps(5) forwards; }
@@ -308,24 +388,17 @@
     80%  { clip-path: inset(70% 0 26% 0); transform: none; }
     100% { clip-path: inset(50% 0 50% 0); opacity: 0; }
   }
-  /* страница «собирается» после погружения: рывками, не плавно */
-  html.arrived .wrap { animation: arrive 0.7s steps(7) both; }
-  @keyframes arrive {
-    0%   { opacity: 0;   transform: scale(1.08); filter: blur(8px); }
-    30%  { opacity: 0.7; transform: scale(1.02) translateX(-10px); filter: blur(2px); }
-    45%  { opacity: 0.3; transform: translateX(8px); }
-    100% { opacity: 1;   transform: none; filter: none; }
-  }
+  html.arrived .hero, html.arrived .statusbar { animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(28px); } }
 
-  /* лаг: страница дёргается, текст двоится, кадр рвётся полосами */
-  html.lag .wrap {
+  html.lag .wrap, html.lag .hero {
     animation: jitter 0.3s steps(1) infinite;
     text-shadow: -2px 0 rgba(255, 42, 61, 0.75), 2px 0 rgba(63, 224, 176, 0.35);
   }
   @keyframes jitter {
     0%  { transform: translate(0, 0); }
     20% { transform: translate(-6px, 1px); }
-    40% { transform: translate(4px, -1px) skewX(-3deg); }
+    40% { transform: translate(4px, -1px); }
     60% { transform: translate(-2px, 2px); }
     80% { transform: translate(3px, 0); }
   }
@@ -335,62 +408,50 @@
   .tear i.drop { background: rgba(5, 3, 4, 0.92); }
   .tear i.hue  { backdrop-filter: hue-rotate(150deg) saturate(2.5); -webkit-backdrop-filter: hue-rotate(150deg) saturate(2.5); }
 
-  /* погружение: раздел выплывает из глубины туннеля рывками */
   html.dive section:not(.in) { opacity: 0; }
-  html.dive section.in { animation: dive 0.8s steps(8) both; }
-  @keyframes dive {
-    0%   { opacity: 0;    transform: perspective(900px) translateZ(-280px) rotateX(12deg); filter: blur(6px); }
-    40%  { opacity: 0.75; transform: perspective(900px) translateZ(-70px) translateX(-10px); filter: blur(1px); }
-    55%  { opacity: 0.35; transform: perspective(900px) translateZ(-40px) translateX(8px); }
-    100% { opacity: 1;    transform: none; filter: none; }
-  }
-  html.motion .entry:hover .title { animation: micro 0.3s steps(3) 1; }
-  @keyframes micro {
-    0%   { text-shadow: -3px 0 var(--red), 3px 0 var(--teal); transform: translateX(2px); }
-    33%  { text-shadow: 2px 0 var(--red), -2px 0 var(--teal); transform: translateX(-3px); }
-    66%  { text-shadow: none; transform: translateX(1px); }
-    100% { transform: none; }
-  }
+  html.dive section.in { animation: dive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes dive { from { opacity: 0; transform: translateY(48px); } }
 
-  /* датчик глубины: в каком разделе читатель и сколько пройдено */
   .hud { display: none; }
   html.js .hud {
-    position: fixed; right: 1rem; bottom: 1rem; z-index: 30;
-    display: grid; gap: 0.35rem; justify-items: end;
-    padding: 0.6rem 0.7rem;
-    background: rgba(5, 3, 4, 0.85); border: 1px solid var(--line);
-    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.14em;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex; align-items: center; gap: 1.4rem;
+    height: var(--strip); padding: 0 var(--gutter);
+    background: rgba(5, 3, 4, 0.92); border-top: 1px solid var(--blood);
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--muted);
   }
+  .hud .depth { white-space: nowrap; }
   .hud .depth b { color: var(--red); font-weight: 600; }
-  .hud .sector { color: var(--ink); }
-  .hud .bar { display: none; width: 9rem; height: 3px; background: var(--line); overflow: hidden; }
+  .hud .sector { color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hud .bar { position: absolute; left: 0; right: 0; top: -2px; height: 3px; }
   .hud .bar i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(0); }
   @supports (animation-timeline: scroll()) {
-    .hud .bar { display: block; }
     .hud .bar i { animation: fill linear both; animation-timeline: scroll(root); }
   }
   @keyframes fill { to { transform: scaleX(1); } }
   .motion-toggle {
+    margin-left: auto; min-height: 1.6rem; white-space: nowrap;
     font: inherit; letter-spacing: inherit; text-transform: inherit;
-    color: var(--muted); background: none;
-    border: 1px solid var(--line); padding: 0.3rem 0.55rem; cursor: pointer;
+    color: var(--ink); background: none;
+    border: 1px solid var(--line); padding: 0 0.6rem; cursor: pointer;
   }
   .motion-toggle:hover, .motion-toggle:focus-visible { color: var(--red); border-color: var(--red); outline: none; }
 
-  /* пока колонка текста и датчик не помещаются рядом, датчик уходит в нижнюю строку */
-  /* лента CVE: карточка-уведомление в правом верхнем углу */
   .feed {
-    position: fixed; top: 3.2rem; right: 1rem; z-index: 40;
+    position: fixed; left: 1rem; bottom: calc(var(--strip) + 1rem); z-index: 40;
     width: min(23rem, calc(100vw - 2rem));
+  }
+  @media (min-width: 1000px) {
+    .feed { left: max(1.5rem, calc((100vw - 79rem) / 2 + 1.5rem)); width: 20rem; }
   }
   .cve {
     padding: 0.75rem 0.9rem 0.8rem;
     background: rgba(13, 8, 9, 0.96); border: 1px solid var(--red);
-    font-family: var(--mono); font-size: 0.72rem; line-height: 1.55; color: var(--muted);
+    font-family: var(--mono); font-size: 0.75rem; line-height: 1.55; color: var(--muted);
     cursor: pointer;
   }
-  .cve .sev { float: right; color: var(--red); font-weight: 600; letter-spacing: 0.12em; }
+  .cve .sev { float: right; color: var(--red); font-weight: 600; letter-spacing: 0.08em; }
   .cve .id { color: var(--ink); font-weight: 600; letter-spacing: 0.06em; }
   .cve .what { margin-top: 0.3rem; font-family: var(--sans); font-size: 0.95rem; line-height: 1.4; color: var(--ink); }
   .cve .verdict { margin-top: 0.4rem; min-height: 1.1em; color: var(--teal); }
@@ -403,53 +464,83 @@
     100% { transform: none; clip-path: inset(0); }
   }
 
-  @media (max-width: 1180px) {
-    html.js .hud {
-      left: 0; right: 0; bottom: 0;
-      grid-auto-flow: column; justify-content: space-between; align-items: center;
-      border-width: 1px 0 0; border-color: var(--blood);
-      padding: 0.45rem 1rem;
-    }
-    html.js .hud .bar { width: 5rem; }
-    html.js body { padding-bottom: 2.6rem; }
-  }
-
-  @media (max-width: 520px) {
+  @media (max-width: 720px) {
     body { font-size: 17px; }
-    html.js .hud .bar { display: none; }
-    .entry { padding: 1rem 1rem 1.1rem; }
-    .entry-head .diff { margin-left: 0; width: 100%; }
-    h2 { font-size: 1.6rem; }
+    .statusbar { font-size: 0.7rem; letter-spacing: 0.04em; }
+    .statusbar .readout { order: 3; width: 100%; gap: 0.2rem 1rem; }
+    .tag { font-size: 0.75rem; padding: 0.05rem 0.35rem; }
+    .tag .word { display: none; }
+    .caption { min-height: 4.5em; margin-bottom: 0.6rem; font-size: 0.95rem; }
+    .breach-note .id { display: block; }
+    .pitch { margin-top: 1rem; }
+    .wrap { padding: 0 1.1rem; }
+    .entry.vuln { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 1.2rem 1.1rem 1.3rem; }
+    .score { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 0.9rem; }
+    .score b { font-size: 4.6rem; }
+    .score b.word { font-size: 2.2rem; }
+    .score span { margin: 0; }
+    .meter { grid-column: 1 / -1; }
+    .entry-head .fixed, .entry-head .diff { margin-left: 0; width: 100%; }
+    .entry .title { font-size: 1.55rem; }
+  }
+  @media (max-width: 720px) and (max-height: 700px) {
+    .hint, .statusbar .readout { display: none; }
+    .caption { min-height: 3em; }
   }
 </style>
 </head>
 <body>
 <canvas id="net" aria-hidden="true"></canvas>
-<div class="wrap">
+<header class="stage">
+  <div class="stage-view">
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <div class="stage-ui">
+      <div class="statusbar">
+        <span class="live">Engineering log</span>
+        <div class="readout">
+          <span>Advisories <b>7</b></span>
+          <span>Fixes logged <b>6</b></span>
+          <span>Merged <b>2</b></span>
+          <span>Lines <b class="add">+362</b> <b class="del">-41</b></span>
+          <span>Trackers <b>0</b></span>
+        </div>
+        <a href="https://github.com/Socialpranker">github.com/Socialpranker</a>
+      </div>
 
-  <header>
-    <div class="statusbar">
-      <span class="live">Engineering log</span>
-      <a href="https://github.com/Socialpranker">github.com/Socialpranker</a>
-    </div>
-    <div class="hero">
-      <h1 class="glitch"><span>SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span></h1>
-      <div class="wall" aria-hidden="true"></div>
-      <div class="readout">
-        <span>Advisories <b>7</b></span>
-        <span>Fixes logged <b>6</b></span>
-        <span>Merged <b>2</b></span>
-        <span>Lines <b class="add">+362</b> <b class="del">-41</b></span>
-        <span>Trackers <b>0</b></span>
+      <nav aria-label="Disclosed vulnerabilities">
+        <ul class="holes">
+          <li><a class="hole" href="#vuln-1" data-score="7.5"><span class="tag">strawberry <b>7.5</b></span></a></li>
+          <li><a class="hole" href="#vuln-2" data-score="7.5"><span class="tag">strawberry <b>7.5</b></span></a></li>
+          <li><a class="hole" href="#vuln-3" data-score="6.8"><span class="tag">rclone <b>6.8</b></span></a></li>
+          <li><a class="hole" href="#vuln-4" data-score="6.2"><span class="tag">linux-pam <b>6.2</b></span></a></li>
+          <li><a class="hole" href="#vuln-5" data-score="6.1"><span class="tag">nbconvert <b>6.1</b></span></a></li>
+          <li><a class="hole" href="#vuln-6"><span class="tag">nbconvert <b class="word">medium</b></span></a></li>
+          <li><a class="hole" href="#vuln-7" data-score="3.3"><span class="tag">sudo-rs <b>3.3</b></span></a></li>
+          <li><a class="hole" href="#vuln-8"><span class="tag">libvips <b class="word">not rated</b></span></a></li>
+        </ul>
+      </nav>
+
+      <div class="hero">
+        <div class="caption">
+          <p class="hint">Eight holes I found, all patched now. A bigger patch means a higher severity score. The two without a score are drawn small.</p>
+          <p class="breach-note" aria-hidden="true"><span class="id"></span><span class="say"></span></p>
+        </div>
+        <h1 class="glitch"><span>SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span></h1>
+        <p class="pitch">
+          I read other people&rsquo;s open source looking for two things: the bug an issue
+          is actually about, and the vulnerability nobody has filed yet.
+        </p>
       </div>
     </div>
-  </header>
+  </div>
+</header>
+
+<div class="wrap">
 
   <p class="lede">
-    I read other people&rsquo;s open source looking for two things: the bug an issue
-    is actually about, and the vulnerability nobody has filed yet. Bugs get the
-    smallest fix that holds. Vulnerabilities go to the maintainers privately first.
-    This page is a log of the fixes and <em>what actually broke</em> in each one.
+    Bugs get the smallest fix that holds. Vulnerabilities go to the maintainers
+    privately first. This page is a log of the fixes and <em>what actually broke</em>
+    in each one.
   </p>
 
   <section>
@@ -496,122 +587,138 @@
       being fixed.
     </p>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">strawberry-graphql/strawberry</span>
-        <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-354v-2m7p-9q7m">GHSA-354v-2m7p-9q7m</a>
-        <span class="st high">high 7.5</span>
-        <span class="diff">fixed in 0.343.3</span>
+    <div class="entry vuln framed" id="vuln-1">
+      <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">strawberry-graphql/strawberry</span>
+          <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-354v-2m7p-9q7m">GHSA-354v-2m7p-9q7m</a>
+          <span class="fixed">fixed in 0.343.3</span>
+        </div>
+        <p class="title">A GraphQL query under 1 kB could tie up the server</p>
+        <p class="body"><span class="what">What broke:</span> <code>info.selected_fields</code>, which tells
+        server code what a query asked for, converted a fragment again every time the query used it. If
+        each fragment uses the next one twice, the work doubles at every level, and 18 levels took about
+        8 seconds. Any schema with a <code>ListConnection</code> field, Strawberry&rsquo;s built-in
+        pagination, was affected, and nobody had to log in if the schema accepts anonymous
+        requests.</p>
       </div>
-      <p class="title">A GraphQL query under 1 kB could tie up the server</p>
-      <p class="body"><span class="what">What broke:</span> <code>info.selected_fields</code>, which tells
-      server code what a query asked for, converted a fragment again every time the query used it. If
-      each fragment uses the next one twice, the work doubles at every level, and 18 levels took about
-      8 seconds. Any schema with a <code>ListConnection</code> field, Strawberry&rsquo;s built-in
-      pagination, was affected, and nobody had to log in if the schema accepts anonymous
-      requests.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">strawberry-graphql/strawberry</span>
-        <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-9gvj-vrvj-vjwh">GHSA-9gvj-vrvj-vjwh</a>
-        <span class="st high">high 7.5</span>
-        <span class="diff">fixed in 0.343.3</span>
+    <div class="entry vuln framed" id="vuln-2">
+      <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">strawberry-graphql/strawberry</span>
+          <a class="pr" href="https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-9gvj-vrvj-vjwh">GHSA-9gvj-vrvj-vjwh</a>
+          <span class="fixed">fixed in 0.343.3</span>
+        </div>
+        <p class="title">The limiters that stop expensive queries had the same hole</p>
+        <p class="body"><span class="what">What broke:</span> <code>QueryDepthLimiter</code> and
+        <code>MaxAliasesLimiter</code> re-read fragments the same way, before any permission check ran.
+        Only apps that turn these extensions on are affected. arkmarta is the reporter on this
+        advisory. I found the same hole independently, so my report was closed as a duplicate and
+        I&rsquo;m credited as a finder.</p>
       </div>
-      <p class="title">The limiters that stop expensive queries had the same hole</p>
-      <p class="body"><span class="what">What broke:</span> <code>QueryDepthLimiter</code> and
-      <code>MaxAliasesLimiter</code> re-read fragments the same way, before any permission check ran.
-      Only apps that turn these extensions on are affected. arkmarta is the reporter on this
-      advisory. I found the same hole independently, so my report was closed as a duplicate and
-      I&rsquo;m credited as a finder.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">rclone/rclone</span>
-        <a class="pr" href="https://github.com/rclone/rclone/security/advisories/GHSA-2cg3-8p9w-22jx">GHSA-2cg3-8p9w-22jx</a>
-        <span class="st medium">medium 6.8</span>
-        <span class="diff">fixed in 1.76.1</span>
+    <div class="entry vuln framed" id="vuln-3">
+      <div class="score medium"><span class="vh">Severity </span><b>6.8</b><span>medium</span><i class="meter" style="--s:6.8" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">rclone/rclone</span>
+          <a class="pr" href="https://github.com/rclone/rclone/security/advisories/GHSA-2cg3-8p9w-22jx">GHSA-2cg3-8p9w-22jx</a>
+          <span class="fixed">fixed in 1.76.1</span>
+        </div>
+        <p class="title">With auth turned off, any web page could control rclone</p>
+        <p class="body"><span class="what">What broke:</span> with <code>--rc-no-auth</code>, the remote
+        control server never checked where a request came from. A web page could use your browser to
+        write a file into your home directory, for example <code>~/.bashrc</code>, or read every
+        credential in the rclone config through DNS rebinding, where the attacker&rsquo;s domain
+        switches to pointing at your own machine. Setups with a login weren&rsquo;t affected. fizzbeom is credited as a reporter too.</p>
       </div>
-      <p class="title">With auth turned off, any web page could control rclone</p>
-      <p class="body"><span class="what">What broke:</span> with <code>--rc-no-auth</code>, the remote
-      control server never checked where a request came from. A web page could use your browser to
-      write a file into your home directory, for example <code>~/.bashrc</code>, or read every
-      credential in the rclone config through DNS rebinding, where the attacker&rsquo;s domain
-      switches to pointing at your own machine. Setups with a login weren&rsquo;t affected. fizzbeom is credited as a reporter too.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">linux-pam/linux-pam</span>
-        <a class="pr" href="https://github.com/linux-pam/linux-pam/security/advisories/GHSA-wf43-3v2m-pjqx">GHSA-wf43-3v2m-pjqx</a>
-        <span class="st medium">medium 6.2</span>
-        <span class="diff">fixed in 1.7.4</span>
+    <div class="entry vuln framed" id="vuln-4">
+      <div class="score medium"><span class="vh">Severity </span><b>6.2</b><span>medium</span><i class="meter" style="--s:6.2" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">linux-pam/linux-pam</span>
+          <a class="pr" href="https://github.com/linux-pam/linux-pam/security/advisories/GHSA-wf43-3v2m-pjqx">GHSA-wf43-3v2m-pjqx</a>
+          <span class="fixed">fixed in 1.7.4</span>
+        </div>
+        <p class="title">A local user could block other users&rsquo; logins</p>
+        <p class="body"><span class="what">What broke:</span> <code>pam_setquota</code> with
+        <code>fs=/home</code> looked for <code>/home</code> in the mount table and also accepted a match
+        on the filesystem name. Whoever creates a FUSE mount picks that name, so a mount called
+        <code>/home</code> made the module query the wrong one and refuse the session. Root and system
+        accounts could still get in. This only affects systems that set <code>fs=</code> to a mount
+        point and let ordinary users mount FUSE.</p>
       </div>
-      <p class="title">A local user could block other users&rsquo; logins</p>
-      <p class="body"><span class="what">What broke:</span> <code>pam_setquota</code> with
-      <code>fs=/home</code> looked for <code>/home</code> in the mount table and also accepted a match
-      on the filesystem name. Whoever creates a FUSE mount picks that name, so a mount called
-      <code>/home</code> made the module query the wrong one and refuse the session. Root and system
-      accounts could still get in. This only affects systems that set <code>fs=</code> to a mount
-      point and let ordinary users mount FUSE.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">jupyter/nbconvert</span>
-        <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-2jj5-w3xv-pmqg">GHSA-2jj5-w3xv-pmqg</a>
-        <span class="st medium">medium 6.1</span>
-        <span class="diff">fixed in 7.18.0</span>
+    <div class="entry vuln framed" id="vuln-5">
+      <div class="score medium"><span class="vh">Severity </span><b>6.1</b><span>medium</span><i class="meter" style="--s:6.1" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">jupyter/nbconvert</span>
+          <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-2jj5-w3xv-pmqg">GHSA-2jj5-w3xv-pmqg</a>
+          <span class="fixed">fixed in 7.18.0</span>
+        </div>
+        <p class="title">A notebook could run its own script in exported slides</p>
+        <p class="body"><span class="what">What broke:</span> the slide template escaped the values in a
+        notebook&rsquo;s <code>slideshow.data</code> metadata but not the keys, so a key could break out
+        of the slide&rsquo;s HTML tag and add a script. Turning on <code>sanitize_html=True</code> didn&rsquo;t stop it.</p>
       </div>
-      <p class="title">A notebook could run its own script in exported slides</p>
-      <p class="body"><span class="what">What broke:</span> the slide template escaped the values in a
-      notebook&rsquo;s <code>slideshow.data</code> metadata but not the keys, so a key could break out
-      of the slide&rsquo;s HTML tag and add a script. Turning on <code>sanitize_html=True</code> didn&rsquo;t stop it.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">jupyter/nbconvert</span>
-        <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-rqhv-8q8m-8cx5">GHSA-rqhv-8q8m-8cx5</a>
-        <span class="st medium">medium</span>
-        <span class="diff">fixed in 7.18.0</span>
+    <div class="entry vuln framed" id="vuln-6">
+      <div class="score medium"><span class="vh">Severity </span><b class="word">medium</b><span class="muted">no score</span></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">jupyter/nbconvert</span>
+          <a class="pr" href="https://github.com/jupyter/nbconvert/security/advisories/GHSA-rqhv-8q8m-8cx5">GHSA-rqhv-8q8m-8cx5</a>
+          <span class="fixed">fixed in 7.18.0</span>
+        </div>
+        <p class="title">An image width that runs JavaScript</p>
+        <p class="body"><span class="what">What broke:</span> the lab and classic templates wrote image width
+        and height from the notebook&rsquo;s metadata without quotes. Anything after a space became a new
+        attribute, <code>onerror</code> included, and this also got past
+        <code>sanitize_html=True</code>.</p>
       </div>
-      <p class="title">An image width that runs JavaScript</p>
-      <p class="body"><span class="what">What broke:</span> the lab and classic templates wrote image width
-      and height from the notebook&rsquo;s metadata without quotes. Anything after a space became a new
-      attribute, <code>onerror</code> included, and this also got past
-      <code>sanitize_html=True</code>.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">trifectatechfoundation/sudo-rs</span>
-        <a class="pr" href="https://github.com/trifectatechfoundation/sudo-rs/security/advisories/GHSA-phfg-q9x5-3w7c">GHSA-phfg-q9x5-3w7c</a>
-        <span class="st low">low 3.3</span>
-        <span class="diff">fixed in 0.2.16</span>
+    <div class="entry vuln framed" id="vuln-7">
+      <div class="score low"><span class="vh">Severity </span><b>3.3</b><span>low</span><i class="meter" style="--s:3.3" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">trifectatechfoundation/sudo-rs</span>
+          <a class="pr" href="https://github.com/trifectatechfoundation/sudo-rs/security/advisories/GHSA-phfg-q9x5-3w7c">GHSA-phfg-q9x5-3w7c</a>
+          <span class="fixed">fixed in 0.2.16</span>
+        </div>
+        <p class="title"><code>su --shell</code> could confirm that a file exists in a folder you can&rsquo;t open</p>
+        <p class="body"><span class="what">What broke:</span> it answered differently for a missing file, an
+        ordinary file and an executable one, so any user could guess names in a closed folder and see
+        which ones are real. The advisory carries CVE-2025-46717, a number first given to an older
+        <code>sudo --list</code> bug that leaked the same thing.</p>
       </div>
-      <p class="title"><code>su --shell</code> could confirm that a file exists in a folder you can&rsquo;t open</p>
-      <p class="body"><span class="what">What broke:</span> it answered differently for a missing file, an
-      ordinary file and an executable one, so any user could guess names in a closed folder and see
-      which ones are real. The advisory carries CVE-2025-46717, a number first given to an older
-      <code>sudo --list</code> bug that leaked the same thing.</p>
     </div>
 
-    <div class="entry vuln framed">
-      <div class="entry-head">
-        <span class="repo">libvips/libvips</span>
-        <a class="pr" href="https://github.com/libvips/libvips/pull/5335">#5335</a>
-        <span class="st unrated">not rated</span>
-        <span class="diff">fixed in 8.18.8</span>
+    <div class="entry vuln framed" id="vuln-8">
+      <div class="score unrated"><span class="vh">Severity </span><b class="word">not rated</b><span class="muted">no score</span></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">libvips/libvips</span>
+          <a class="pr" href="https://github.com/libvips/libvips/pull/5335">#5335</a>
+          <span class="fixed">fixed in 8.18.8</span>
+        </div>
+        <p class="title">The TIFF loader read shared JPEG tables outside the lock</p>
+        <p class="body"><span class="what">What broke:</span> decompression ran without the lock, and so did
+        reading libtiff&rsquo;s JPEG Huffman tables, which libtiff doesn&rsquo;t promise is thread-safe.
+        The maintainer&rsquo;s fix copies the tables while the lock is held. I reported this one by
+        email and the project published no advisory, so the link goes to the fix and there is no
+        severity.</p>
       </div>
-      <p class="title">The TIFF loader read shared JPEG tables outside the lock</p>
-      <p class="body"><span class="what">What broke:</span> decompression ran without the lock, and so did
-      reading libtiff&rsquo;s JPEG Huffman tables, which libtiff doesn&rsquo;t promise is thread-safe.
-      The maintainer&rsquo;s fix copies the tables while the lock is held. I reported this one by
-      email and the project published no advisory, so the link goes to the fix and there is no
-      severity.</p>
     </div>
 
   </section>
@@ -626,14 +733,14 @@
       isn&rsquo;t Anthropic&rsquo;s endorsement of anything on this page.
     </p>
     <p><strong>How a finding gets from a guess to a report:</strong></p>
-    <ul class="plain">
-      <li>One Claude Opus agent maps where untrusted input gets in, and others read the code from there. They also look for old security fixes that missed a case, and for modules that read the same field differently.</li>
-      <li>A separate agent tries to refute each candidate just by reading the code, before anyone spends time on an exploit.</li>
-      <li>Whatever is left gets a proof of concept. It runs in a container with no network, against the vulnerable copy and a fixed one.</li>
-      <li>The refuter tries again, now with the proof of concept. If the finding holds, another agent works out what an attacker could do with it next.</li>
-      <li>Claude Mythos rechecks the finding in a fresh session, because a different model is less likely to repeat the first one&rsquo;s mistakes.</li>
-      <li>I go through the evidence and decide whether it&rsquo;s real. Then I check that nobody has reported it already and send it to the maintainers privately.</li>
-    </ul>
+    <ol class="path">
+      <li><span class="who">Claude Opus</span>One Claude Opus agent maps where untrusted input gets in, and others read the code from there. They also look for old security fixes that missed a case, and for modules that read the same field differently.</li>
+      <li><span class="who">The refuter</span>A separate agent tries to refute each candidate just by reading the code, before anyone spends time on an exploit.</li>
+      <li><span class="who">A container</span>Whatever is left gets a proof of concept. It runs in a container with no network, against the vulnerable copy and a fixed one.</li>
+      <li><span class="who">The refuter, again</span>The refuter tries again, now with the proof of concept. If the finding holds, another agent works out what an attacker could do with it next.</li>
+      <li><span class="who">Claude Mythos</span>Claude Mythos rechecks the finding in a fresh session, because a different model is less likely to repeat the first one&rsquo;s mistakes.</li>
+      <li><span class="who">Me</span>I go through the evidence and decide whether it&rsquo;s real. Then I check that nobody has reported it already and send it to the maintainers privately.</li>
+    </ol>
     <p>
       At first Mythos did the hunting, and Mythos 5.2 found the <code>sudo-rs</code> bug.
       Now Opus hunts and Mythos checks. On <code>linux-pam</code> Opus 5.5 found the bug,
@@ -682,12 +789,12 @@
   <section>
     <h2>Recent fixes</h2>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">restic/restic</span>
         <a class="pr" href="https://github.com/restic/restic/pull/21944">#21944</a>
         <span class="st open">open</span>
-        <span class="diff"><span class="add">+91</span> <span class="del">-20</span></span>
+        <span class="diff"><i style="--a:91;--d:20" aria-hidden="true"></i><span class="add">+91</span> <span class="del">-20</span></span>
       </div>
       <p class="title">A race in <code>restic init</code> could orphan a key file</p>
       <p class="body"><span class="what">What broke:</span> init wrote the key file before the config
@@ -696,12 +803,12 @@
       so config lands first.</p>
     </div>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">vectordotdev/vector</span>
         <a class="pr" href="https://github.com/vectordotdev/vector/pull/25803">#25803</a>
         <span class="st open">open</span>
-        <span class="diff"><span class="add">+52</span> <span class="del">-3</span></span>
+        <span class="diff"><i style="--a:52;--d:3" aria-hidden="true"></i><span class="add">+52</span> <span class="del">-3</span></span>
       </div>
       <p class="title">S3 sink rejected by Cloudflare R2 with InvalidRequest</p>
       <p class="body"><span class="what">What broke:</span> Vector sent its own Content-MD5 plus the
@@ -709,12 +816,12 @@
       than one non-default checksum. The fix limits checksum calculation to when it&rsquo;s actually required.</p>
     </div>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">prettier/prettier</span>
         <a class="pr" href="https://github.com/prettier/prettier/pull/19590">#19590</a>
         <span class="st closed">closed</span>
-        <span class="diff"><span class="add">+68</span> <span class="del">-0</span></span>
+        <span class="diff"><i style="--a:68;--d:0" aria-hidden="true"></i><span class="add">+68</span> <span class="del">-0</span></span>
       </div>
       <p class="title"><code>import.meta</code> silently dropped a whole script block</p>
       <p class="body"><span class="what">What broke:</span> in a non-module <code>&lt;script&gt;</code>,
@@ -723,12 +830,12 @@
       allowlist, not in the formatter.</p>
     </div>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">zellij-org/zellij</span>
         <a class="pr" href="https://github.com/zellij-org/zellij/pull/5354">#5354</a>
         <span class="st open">open</span>
-        <span class="diff"><span class="add">+108</span> <span class="del">-0</span></span>
+        <span class="diff"><i style="--a:108;--d:0" aria-hidden="true"></i><span class="add">+108</span> <span class="del">-0</span></span>
       </div>
       <p class="title">Can&rsquo;t bind <code>Ctrl+\</code> as a key</p>
       <p class="body"><span class="what">What broke:</span> the key map only covered Ctrl+A..Z. Control
@@ -737,12 +844,12 @@
       the vendored code untouched.</p>
     </div>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">rclone/rclone</span>
         <a class="pr" href="https://github.com/rclone/rclone/pull/9597">#9597</a>
         <span class="st merged">merged</span>
-        <span class="diff"><span class="add">+19</span> <span class="del">-4</span></span>
+        <span class="diff"><i style="--a:19;--d:4" aria-hidden="true"></i><span class="add">+19</span> <span class="del">-4</span></span>
       </div>
       <p class="title"><code>nfsmount</code> passed Linux options to OpenBSD&rsquo;s mount_nfs</p>
       <p class="body"><span class="what">What broke:</span> the mount options were hardcoded in GNU
@@ -751,12 +858,12 @@
       confirm at runtime since I couldn&rsquo;t.</p>
     </div>
 
-    <div class="entry framed">
+    <div class="entry fix">
       <div class="entry-head">
         <span class="repo">sveltejs/kit</span>
         <a class="pr" href="https://github.com/sveltejs/kit/pull/16322">#16322</a>
         <span class="st merged">merged</span>
-        <span class="diff"><span class="add">+24</span> <span class="del">-14</span></span>
+        <span class="diff"><i style="--a:24;--d:14" aria-hidden="true"></i><span class="add">+24</span> <span class="del">-14</span></span>
       </div>
       <p class="title">A cookie-size limit that was a magic number</p>
       <p class="body"><span class="what">What broke:</span> <code>MAX_COOKIE_SIZE</code> was 4129 and
@@ -771,7 +878,7 @@
     <p class="muted">
       Static HTML with no build step, no trackers, no analytics. Set in
       Barlow Condensed and Barlow, with JetBrains Mono for code and data; the
-      fonts load from Google Fonts.
+      fonts load from Google Fonts. The wall at the top is plain WebGL2 with no libraries.
     </p>
   </section>
 
@@ -783,9 +890,9 @@
 </div>
 
 <div class="hud">
+  <span class="bar" aria-hidden="true"><i></i></span>
   <span class="depth" aria-hidden="true">Depth <b>00 / 07</b></span>
   <span class="sector" aria-hidden="true">Surface</span>
-  <span class="bar" aria-hidden="true"><i></i></span>
   <button class="motion-toggle" type="button">Motion: on</button>
 </div>
 
@@ -861,7 +968,9 @@
     last = now; acc += dt; frame++;
     if (freeze && frame % 6) return; // во время лага кадры застревают
     t += acc;
-    draw(acc);
+    const wallShown = wall && stepWall(acc);
+    const covered = wallShown && progress < 0.02 && !holes.some((o) => o.open > 0.02);
+    if (!covered) draw(acc);
     acc = 0;
   }
   function start() { if (!raf && motion && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } }
@@ -870,6 +979,576 @@
   addEventListener('resize', size);
   size();
   start();
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, k) => a + (b - a) * k;
+  const smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
+
+  const stage = document.querySelector('.stage');
+  const stageView = document.querySelector('.stage-view');
+  const stageUi = document.querySelector('.stage-ui');
+  const caption = document.querySelector('.caption');
+  const holes = [...document.querySelectorAll('.hole')].map((el, i) => {
+    const card = document.querySelector(el.getAttribute('href'));
+    return {
+      el, i,
+      name: el.querySelector('.tag').textContent.trim(),
+      title: card.querySelector('.title').textContent.trim(),
+      full: el.dataset.score ? 0.16 * Number(el.dataset.score) : 0.45,
+      radius: 1,
+      x: 0, y: 0, open: 1, wanted: 1, flash: 0,
+    };
+  });
+  const SPOTS = {
+    wide: [[0.45, 0.29], [0.815, 0.25], [0.63, 0.34], [0.26, 0.22], [0.1, 0.33], [0.345, 0.42], [0.545, 0.15], [0.915, 0.41]],
+    tall: [[0.29, 0.235], [0.77, 0.375], [0.22, 0.4], [0.74, 0.205], [0.27, 0.555], [0.87, 0.515], [0.56, 0.5], [0.7, 0.6]],
+  };
+
+  const VISIBLE = { wide: 12, tall: 17 };
+
+  const VERTEX = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 corner;
+  layout(location=1) in vec3 normal;
+  layout(location=2) in vec3 center;
+  layout(location=3) in vec3 size;
+  layout(location=4) in vec4 seed;
+  layout(location=5) in float hole;
+  uniform mat4 viewProj;
+  uniform float time, build, open[8];
+  uniform vec4 holeAt[8];
+  uniform vec3 pointer;
+  out vec3 world, facing, local;
+  flat out vec3 brick, flatNormal;
+  flat out vec4 chance;
+  flat out float blown, patched;
+
+  vec3 spin(vec3 v, vec3 k, float a) {
+    float c = cos(a), s = sin(a);
+    return v * c + cross(k, v) * s + k * dot(k, v) * (1. - c);
+  }
+
+  void main() {
+    vec3 p = corner * size, c = center;
+    vec3 axis = normalize(seed.xyz - .5 + vec3(.001, .002, .003));
+    float angle = 0.;
+
+    float wait = .7 * (.55 * clamp(length(center.xy) / 13., 0., 1.) + .45 * seed.w);
+    float landed = clamp((build - wait) / .3, 0., 1.);
+    float air = pow(1. - landed, 3.);
+    c.z += air * (5. + seed.x * 7.);
+    angle += air * 2.6 * (seed.y - .5);
+    p *= step(.0001, landed);
+
+    float near = exp(-dot(center.xy - pointer.xy, center.xy - pointer.xy) / 3.2) * pointer.z;
+    c.z += near * (.08 + .62 * seed.y * seed.y);
+
+    blown = 0.;
+    patched = 0.;
+    if (hole >= 0.) {
+      int i = int(hole + .5);
+      vec4 h = holeAt[i];
+      float k = smoothstep(seed.y * .3, .7 + seed.y * .3, open[i]);
+      vec2 out2 = normalize(c.xy - h.xy + (seed.xz - .5) * h.z * .9 + .0001);
+      c.xy = mix(c.xy, h.xy + out2 * h.z * (1.02 + seed.x * .95), k);
+      c.z += k * (.5 + seed.z * 3. + .14 * sin(time * .8 + seed.w * 6.28));
+      angle += k * (1.2 + seed.w * 3. + time * .25 * (seed.x - .5));
+      blown = k;
+      patched = 1. - k;
+    }
+
+    vec4 w = vec4(spin(p, axis, angle) + c, 1.);
+    world = w.xyz;
+    facing = spin(normal, axis, angle);
+    flatNormal = normal;
+    local = p;
+    brick = size;
+    chance = seed;
+    gl_Position = viewProj * w;
+  }`;
+
+  const FRAGMENT = `#version 300 es
+  precision highp float;
+  in vec3 world, facing, local;
+  flat in vec3 brick, flatNormal;
+  flat in vec4 chance;
+  flat in float blown, patched;
+  uniform vec3 eye, lamp;
+  uniform float open[8];
+  uniform vec4 holeAt[8];
+  out vec4 color;
+
+  const vec3 RED = vec3(1., .023, .047), TEAL = vec3(.05, .745, .434);
+
+  float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float grain(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+  }
+
+  void main() {
+    vec3 n = normalize(facing);
+    vec3 edge = brick * .5 - abs(local) + abs(flatNormal) * 9.;
+    float rim = min(edge.x, min(edge.y, edge.z));
+    float bevel = 1. - smoothstep(0., .045, rim);
+
+    vec2 q = local.xy + local.zz + chance.xy * 40.;
+    float g = grain(q * 9.) * .6 + grain(q * 31.) * .4;
+    n = normalize(n + vec3(grain(q * 14.) - .5, grain(q * 14. + 7.) - .5, 0.) * .28);
+    vec3 albedo = mix(vec3(.06, .032, .036), vec3(.17, .075, .082), chance.x * chance.x) * (.55 + .75 * g);
+    vec3 toEye = normalize(eye - world);
+
+    vec3 lit = albedo * vec3(.9, .3, .32) * (.05 + .3 * max(dot(n, normalize(vec3(-.6, .65, .45))), 0.));
+    lit += vec3(.09, .02, .024) * bevel * max(dot(n, vec3(-.3, .5, .8)), 0.);
+
+    vec3 l = lamp - world;
+    float d2 = dot(l, l);
+    l *= inversesqrt(d2);
+    float fall = 1. / (1. + .16 * d2);
+    lit += albedo * RED * 9. * max(dot(n, l), 0.) * fall;
+    lit += vec3(1., .16, .14) * .7 * pow(max(dot(n, normalize(l + toEye)), 0.), 26.) * fall * (.4 + bevel);
+
+    for (int i = 0; i < 8; i++) {
+      if (open[i] < .01) continue;
+      vec3 b = vec3(holeAt[i].xy, .15) - world;
+      float r2 = dot(b, b) / (holeAt[i].z * holeAt[i].z);
+      float k = open[i] / (1. + 2.2 * r2 * r2);
+      lit += (albedo * 9. + .03 * bevel) * mix(RED, vec3(1., .3, .2), .25) * k * (max(dot(n, normalize(b)), 0.) + .06);
+    }
+
+    float healed = 0.;
+    for (int i = 0; i < 8; i++) {
+      float d = distance(world.xy, holeAt[i].xy) / holeAt[i].z;
+      healed += holeAt[i].w * exp(-d * d * 1.3);
+    }
+    lit += TEAL * healed * (albedo * 5. + bevel * .25);
+    lit += TEAL * patched * bevel * .16;
+
+    lit = lit / (1. + lit * .35);
+    color = vec4(pow(lit, vec3(1. / 2.2)) + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
+  }`;
+
+  const GLOW_VERTEX = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec2 corner;
+  uniform mat4 viewProj;
+  uniform vec4 span;
+  uniform float depth;
+  out vec2 at;
+  void main() { at = mix(span.xy, span.zw, corner); gl_Position = viewProj * vec4(at, depth, 1.); }`;
+
+  const GLOW_FRAGMENT = `#version 300 es
+  precision highp float;
+  in vec2 at;
+  uniform float open[8], time, front, fade, build;
+  uniform vec4 holeAt[8];
+  uniform vec3 lamp;
+  out vec4 color;
+  const vec3 RED = vec3(1., .165, .24), TEAL = vec3(.247, .878, .69);
+  void main() {
+    vec2 toLamp = at - lamp.xy;
+    vec3 rgb = RED * (.07 + .75 * exp(-dot(toLamp, toLamp) / 5.)) * build;
+    float a = .9;
+    vec3 beam = vec3(0.);
+    for (int i = 0; i < 8; i++) {
+      vec4 h = holeAt[i];
+      vec2 v = at - h.xy;
+      float d = length(v) / h.z, k = open[i];
+      if (front > .5) {
+        if (k < .01) continue;
+        float ray = atan(v.y, v.x);
+        float comb = .62 + .38 * sin(ray * 7. + time * .5 + h.x) * sin(ray * 13. - time * .35);
+        beam += mix(RED, vec3(1., .45, .32), exp(-d * d * 2.)) * k * comb * .5 * exp(-d * 1.25);
+      } else {
+        float inside = 1. - smoothstep(1.02, 1.2, d);
+        rgb = mix(rgb, TEAL * (.62 + h.w * 1.4), inside * (1. - k));
+        vec3 fire = mix(RED * .85, vec3(1., .72, .6), exp(-d * d * 3.2)) * exp(-d * d * .55);
+        rgb = mix(rgb, fire * fade, inside * k);
+        a = mix(a, .75 * fade, inside * k);
+      }
+    }
+    color = front > .5 ? vec4(beam * fade, 0.) : vec4(min(rgb, 1.) * a, a);
+  }`;
+
+  function createWall(canvas) {
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+    if (!gl) return null;
+
+    function link(vertex, fragment) {
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      const cache = {};
+      return { program, at: (name) => (cache[name] ??= gl.getUniformLocation(program, name)) };
+    }
+
+    const bricks = link(VERTEX, FRAGMENT);
+    const glow = link(GLOW_VERTEX, GLOW_FRAGMENT);
+
+    const cube = [];
+    for (let axis = 0; axis < 3; axis++) {
+      for (const side of [-1, 1]) {
+        const u = (axis + 1) % 3, v = (axis + 2) % 3;
+        for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+          const p = [0, 0, 0], n = [0, 0, 0];
+          p[axis] = side / 2; p[u] = a / 2; p[v] = b / 2; n[axis] = side;
+          cube.push(...p, ...n);
+        }
+      }
+    }
+    const attribute = (slot, count, stride, offset, divisor) => {
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, count, gl.FLOAT, false, stride * 4, offset * 4);
+      gl.vertexAttribDivisor(slot, divisor);
+    };
+    const brickVao = gl.createVertexArray();
+    gl.bindVertexArray(brickVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cube), gl.STATIC_DRAW);
+    attribute(0, 3, 6, 0, 0);
+    attribute(1, 3, 6, 3, 0);
+    const instances = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+    attribute(2, 3, 11, 0, 1);
+    attribute(3, 3, 11, 3, 1);
+    attribute(4, 4, 11, 6, 1);
+    attribute(5, 1, 11, 10, 1);
+    const quadVao = gl.createVertexArray();
+    gl.bindVertexArray(quadVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    attribute(0, 2, 2, 0, 0);
+
+    const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
+    const basis = (eye, at) => {
+      const f = unit(minus(at, eye)), r = unit(cross(f, [0, 1, 0]));
+      return { eye, f, r, u: cross(r, f) };
+    };
+
+    let width = 0, height = 0, aspect = 1, slope = 0.4, home, camera, viewProj, count = 0, span = [0, 0, 0, 0], quality = 1;
+
+    function ontoWall(view, nx, ny) {
+      const d = [0, 1, 2].map((k) => view.f[k] + view.r[k] * nx * slope * aspect + view.u[k] * ny * slope);
+      const t = -view.eye[2] / d[2];
+      return [view.eye[0] + d[0] * t, view.eye[1] + d[1] * t];
+    }
+    function matrix({ eye, f, r, u }) {
+      const n = 0.05, far = 80, sy = 1 / slope, sx = sy / aspect;
+      const a = (far + n) / (n - far), b = (2 * far * n) / (n - far);
+      const tx = -dot(r, eye), ty = -dot(u, eye), tz = dot(f, eye);
+      return [
+        r[0] * sx, u[0] * sy, -f[0] * a, f[0],
+        r[1] * sx, u[1] * sy, -f[1] * a, f[1],
+        r[2] * sx, u[2] * sy, -f[2] * a, f[2],
+        tx * sx, ty * sy, tz * a + b, -tz,
+      ];
+    }
+    function project(x, y, z) {
+      const m = viewProj, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return [
+        ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) * width / 2,
+        (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * height / 2,
+      ];
+    }
+
+    function resolution() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75) * quality;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
+
+    function layout(w, h, squeeze) {
+      width = w; height = h; aspect = w / h;
+      resolution();
+      const tall = aspect < 0.8;
+      const visible = VISIBLE[tall ? 'tall' : 'wide'], away = visible * 1.25, yaw = tall ? 0.1 : 0.24;
+      home = { eye: [-Math.sin(yaw) * away, visible * 0.05, Math.cos(yaw) * away], at: [0, 0, 0] };
+      const view = basis(home.eye, home.at);
+      for (const hole of holes) {
+        const [sx, sy] = SPOTS[tall ? 'tall' : 'wide'][hole.i];
+        [hole.x, hole.y] = ontoWall(view, sx * 2 - 1, 1 - sy * squeeze * 2);
+      }
+
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => ontoWall(view, x, y));
+      const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
+      span = [Math.min(...xs) - 2.4, Math.min(...ys) - 2, Math.max(...xs) + 2.4, Math.max(...ys) + 2];
+
+      let state = 7;
+      const chance = () => {
+        state = (state + 0x6d2b79f5) | 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const BW = 1.06, BH = 0.46, GAP = 0.045, DEEP = 0.7;
+      const data = [];
+      const put = (x, y, w0, h0, hole) => {
+        const relief = hole < 0 ? (chance() - 0.5) * 0.16 + (chance() < 0.07 ? 0.26 : 0) : (chance() - 0.5) * 0.22;
+        data.push(x, y, relief, w0 - GAP, h0 - GAP, DEEP, chance(), chance(), chance(), chance(), hole);
+      };
+      for (let row = 0, y = span[1]; y < span[3]; row++, y += BH) {
+        for (let x = span[0] - (row % 2 ? BW / 2 : 0); x < span[2]; x += BW) {
+          const hole = holes.findIndex((o) => Math.hypot(x - o.x, y - o.y) < o.radius * (0.88 + chance() * 0.24));
+          if (hole < 0) { put(x, y, BW, BH, -1); continue; }
+          const cut = 0.3 + chance() * 0.4, half = 0.4 + chance() * 0.2;
+          for (const [from, to] of [[0, cut], [cut, 1]]) {
+            const w0 = BW * (to - from), cx = x - BW / 2 + BW * (from + to) / 2;
+            put(cx, y - BH / 2 + BH * half / 2, w0, BH * half, hole);
+            put(cx, y + BH / 2 - BH * (1 - half) / 2, w0, BH * (1 - half), hole);
+          }
+        }
+      }
+      count = data.length / 11;
+      gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    }
+
+    function render({ time, build, progress, gate, pointer, sway }) {
+      const travel = Math.pow(progress, 1.5), aim = smooth(0, 0.62, progress);
+      const eye = [
+        mix(home.eye[0] + sway[0] * 0.9, gate.x, aim),
+        mix(home.eye[1] + sway[1] * 0.5, gate.y, aim),
+        mix(home.eye[2], -2, travel),
+      ];
+      camera = basis(eye, [mix(0, gate.x, aim), mix(0, gate.y, aim), mix(0, eye[2] - 10, aim)]);
+      viewProj = matrix(camera);
+
+      const openings = holes.map((o) => o.open);
+      const places = holes.flatMap((o) => [o.x, o.y, o.radius, o.flash]);
+      const fade = 1 - smooth(0.55, 0.92, progress);
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+
+      gl.useProgram(bricks.program);
+      gl.uniformMatrix4fv(bricks.at('viewProj'), false, viewProj);
+      gl.uniform1f(bricks.at('time'), time);
+      gl.uniform1f(bricks.at('build'), build);
+      gl.uniform1fv(bricks.at('open'), openings);
+      gl.uniform4fv(bricks.at('holeAt'), places);
+      gl.uniform3f(bricks.at('pointer'), pointer.x, pointer.y, pointer.push);
+      gl.uniform3f(bricks.at('lamp'), pointer.x, pointer.y, 2.1);
+      gl.uniform3fv(bricks.at('eye'), eye);
+      gl.bindVertexArray(brickVao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(glow.program);
+      gl.uniformMatrix4fv(glow.at('viewProj'), false, viewProj);
+      gl.uniform1f(glow.at('time'), time);
+      gl.uniform1f(glow.at('build'), smooth(0.4, 1, build));
+      gl.uniform1f(glow.at('fade'), fade);
+      gl.uniform1fv(glow.at('open'), openings);
+      gl.uniform4fv(glow.at('holeAt'), places);
+      gl.uniform3f(glow.at('lamp'), pointer.x, pointer.y, 0);
+      gl.uniform4fv(glow.at('span'), span);
+      gl.bindVertexArray(quadVao);
+      gl.uniform1f(glow.at('front'), 0);
+      gl.uniform1f(glow.at('depth'), -0.42);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (build >= 0.6) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.uniform1f(glow.at('front'), 1);
+        gl.uniform1f(glow.at('depth'), 0.6);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+
+    return {
+      layout, render, project,
+      reach: (nx, ny) => ontoWall(camera || basis(home.eye, home.at), nx, ny),
+      soften() { if (quality > 0.5) { quality *= 0.75; resolution(); } },
+    };
+  }
+
+  const canvas = document.getElementById('wall');
+  let wall = null;
+  try { wall = createWall(canvas); } catch (e) { console.warn('wall shader failed, showing the flat one', e); }
+  html.classList.toggle('gl', Boolean(wall));
+  html.classList.add('placed');
+
+  let build = motion ? 0 : 1, buildTime = 1.5, clock = 0, progress = 0, gate = holes[0];
+  let shown = null, held = null, tourAt = Infinity, tourStop = 0, tourNext = 2, slow = 0, stepped = 0;
+  const pointer = { x: 0, y: 0, push: 0, tx: 0, ty: 0, active: false, nx: 0, ny: 0 };
+  const sway = [0, 0];
+
+  function show(hole) {
+    if (hole === shown) return;
+    if (shown) { shown.wanted = 0; shown.el.classList.remove('on'); }
+    shown = hole;
+    caption.classList.toggle('live', Boolean(hole));
+    if (hole) {
+      hole.wanted = 1;
+      hole.el.classList.add('on');
+      caption.querySelector('.say').textContent = hole.title;
+      scramble(caption.querySelector('.id'), hole.name, 300);
+    }
+    if (!motion) still();
+  }
+
+  function place() {
+    for (const o of holes) {
+      const [x, y] = wall ? wall.project(o.x, o.y, 0) : [o.x, o.y];
+      const r = wall ? Math.abs(wall.project(o.x + o.radius, o.y, 0)[0] - x) : o.radius * 60;
+      const side = Math.max(44, r * 2);
+      o.el.style.width = o.el.style.height = `${side.toFixed(1)}px`;
+      o.el.style.transform = `translate(${(x - side / 2).toFixed(1)}px, ${(y - side / 2).toFixed(1)}px)`;
+    }
+  }
+
+  function layoutStage() {
+    const w = stageView.clientWidth, h = stageView.clientHeight;
+    const shape = w / h < 0.8 ? 'tall' : 'wide';
+    const free = (caption.offsetTop - 40) / h;
+    const squeeze = Math.min(1, ...holes.map((o) => free / (SPOTS[shape][o.i][1] + o.full / VISIBLE[shape])));
+    for (const o of holes) o.radius = o.full * squeeze;
+    if (wall) wall.layout(w, h, squeeze);
+    else for (const o of holes) { const s = SPOTS[shape][o.i]; o.x = s[0] * w; o.y = s[1] * squeeze * h; }
+    if (!motion || !wall) still();
+  }
+
+  function still() {
+    build = 1; progress = 0; pointer.push = 0;
+    if (wall) {
+      for (const o of holes) { o.open = o.wanted; o.flash = 0; }
+      [pointer.x, pointer.y] = wall.reach(0.1, 0.35);
+      wall.render({ time: 0, build, progress, gate, pointer, sway: [0, 0] });
+    }
+    place();
+    dressStage();
+  }
+
+  function dressStage() {
+    const gone = clamp(progress * 3.2);
+    stageUi.style.opacity = 1 - gone;
+    stageUi.style.pointerEvents = gone > 0.6 ? 'none' : '';
+    stageUi.style.transform = progress ? `scale(${(1 + progress * 0.8).toFixed(4)})` : '';
+    stageView.style.setProperty('--shade', (1 - gone).toFixed(3));
+  }
+
+  function seal(hole) {
+    hole.wanted = hole === shown ? 1 : 0;
+    hole.el.classList.add('set');
+  }
+  function sealAll(delay) {
+    if (!motion || !wall) { holes.forEach(seal); still(); return; }
+    [0, 3, 6, 2, 1, 5, 4, 7].forEach((n, step) => setTimeout(seal, delay + step * 130, holes[n]));
+    tourAt = clock + delay / 1000 + 5;
+  }
+
+  function stepWall(dt) {
+    const travel = stage.offsetHeight - innerHeight;
+    const before = progress;
+    progress = travel > 40 ? clamp(scrollY / travel) : 0;
+    if (progress === 1 && before === 1) return false;
+    clock += dt;
+    const now = performance.now() / 1000;
+    if (build < 1) build = Math.min(1, build + (stepped ? now - stepped : 0) / buildTime);
+    stepped = now;
+
+    if (!pointer.active) {
+      [pointer.tx, pointer.ty] = wall.reach(Math.sin(clock * 0.35) * 0.75, 0.3 + Math.cos(clock * 0.5) * 0.35);
+    } else {
+      [pointer.tx, pointer.ty] = wall.reach(pointer.nx, pointer.ny);
+    }
+    const follow = 1 - Math.exp(-dt * (pointer.active ? 9 : 2));
+    pointer.x = mix(pointer.x, pointer.tx, follow);
+    pointer.y = mix(pointer.y, pointer.ty, follow);
+    pointer.push = mix(pointer.push, pointer.active && !held ? 1 : 0, 1 - Math.exp(-dt * 5));
+    sway[0] = mix(sway[0], pointer.active ? pointer.nx : 0, 1 - Math.exp(-dt * 2.5));
+    sway[1] = mix(sway[1], pointer.active ? pointer.ny : 0, 1 - Math.exp(-dt * 2.5));
+
+    if (progress > 0.03 || held) { tourAt = clock + 4; if (shown && shown !== held) show(null); }
+    else if (shown && !held && clock > tourStop) { show(null); tourAt = clock + 3; }
+    else if (!shown && clock > tourAt) { show(holes[tourNext++ % holes.length]); tourStop = clock + 3.2; }
+
+    const breach = smooth(0.02, 0.4, progress);
+    for (const o of holes) {
+      const goal = Math.max(o.wanted, o === gate ? breach : 0);
+      const was = o.open;
+      o.open += (goal - o.open) * (1 - Math.exp(-dt * (goal > o.open ? 7 : 4.2)));
+      if (goal === 0 && was > 0.06 && o.open <= 0.06) o.flash = 1;
+      o.flash *= Math.exp(-dt * 1.9);
+    }
+
+    wall.render({ time: clock, build, progress, gate, pointer, sway });
+    if (progress < 0.4) place();
+    if (progress !== before) dressStage();
+
+    if (!freeze) slow = mix(slow, dt, 0.04);
+    if (slow > 0.03 && build === 1) { wall.soften(); slow = 0.016; }
+    return true;
+  }
+
+  stageView.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const box = stageView.getBoundingClientRect();
+    pointer.active = true;
+    pointer.nx = ((e.clientX - box.left) / box.width) * 2 - 1;
+    pointer.ny = 1 - ((e.clientY - box.top) / box.height) * 2;
+  });
+  stageView.addEventListener('pointerleave', () => { pointer.active = false; });
+
+  function flyThrough(hole) {
+    gate = hole;
+    const from = scrollY, to = stage.offsetHeight - innerHeight, t0 = performance.now(), ms = 1300;
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    addEventListener('wheel', cancel, { once: true, passive: true });
+    addEventListener('touchstart', cancel, { once: true, passive: true });
+    target = BASE + 3;
+    (function step(now) {
+      if (cancelled) { target = BASE; return; }
+      const k = clamp((now - t0) / ms);
+      scrollTo(0, mix(from, to, k * k * (3 - 2 * k)));
+      if (k < 1) { requestAnimationFrame(step); return; }
+      target = BASE;
+      location.hash = hole.el.hash;
+    })(t0);
+  }
+
+  for (const o of holes) {
+    const hold = () => { held = o; show(o); };
+    const release = () => { if (held === o) held = null; if (shown === o) show(null); };
+    o.el.addEventListener('pointerenter', hold);
+    o.el.addEventListener('pointerleave', release);
+    o.el.addEventListener('focus', () => { if (scrollY > 0 && progress > 0.1) scrollTo(0, 0); hold(); });
+    o.el.addEventListener('blur', release);
+    o.el.addEventListener('click', (e) => {
+      if (!motion || !wall || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      release();
+      flyThrough(o);
+    });
+  }
+  canvas.addEventListener('webglcontextlost', () => {
+    wall = null;
+    html.classList.remove('gl');
+    layoutStage();
+  });
+
+  layoutStage();
+  let stageSize = '';
+  addEventListener('resize', () => {
+    const now = `${stageView.clientWidth}x${stageView.clientHeight}`;
+    if (now === stageSize) return;
+    stageSize = now;
+    layoutStage();
+  });
 
   /* ---- лаг: рывок страницы, двоение текста, разрывы кадра, застывший туннель */
   const tear = document.createElement('div');
@@ -956,7 +1635,7 @@
   }
   function runFeed(delay) {
     setTimeout(async () => {
-      if (!document.hidden) await toast(CVES[cveIndex++ % CVES.length]);
+      if (!document.hidden && current > 0) await toast(CVES[cveIndex++ % CVES.length]);
       runFeed(rnd(18000, 30000));
     }, delay);
   }
@@ -1027,7 +1706,7 @@
       s.classList.add('in');
       scramble(s.querySelector('h2'), titles[sections.indexOf(s)], 650);
     }
-  }, { threshold: 0.12 });
+  }, { rootMargin: '0px 0px -12% 0px' });
   const watchSections = () => sections.forEach((s) => reveal.observe(s));
 
   const depth = new IntersectionObserver((items) => {
@@ -1039,8 +1718,8 @@
       current = i;
       depthEl.textContent = `${String(i).padStart(2, '0')} / ${total}`;
       scramble(sectorEl, zoneNames[i], 400);
-      glowTarget = 0.18 + i * 0.05;
-      if (deeper) { pulse(0.8); lag(0.6); }
+      glowTarget = 0.16 + i * 0.01;
+      if (deeper) pulse(0.8);
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   zones.forEach((z) => depth.observe(z));
@@ -1048,11 +1727,13 @@
   /* ---- выключатель движения (WCAG 2.2.2): помнит выбор между визитами */
   const toggle = document.querySelector('.motion-toggle');
   function setMotion(on) {
+    const before = stage.offsetHeight, passed = scrollY > before - innerHeight;
     motion = on;
     html.classList.toggle('motion', on);
+    if (passed) scrollBy(0, stage.offsetHeight - before);
     toggle.textContent = on ? 'Motion: on' : 'Motion: off';
     try { localStorage.setItem('ion-motion', on ? 'on' : 'off'); } catch (e) {}
-    if (on) { start(); } else { stop(); speed = target = BASE; draw(0); }
+    if (on) { tourAt = clock + 4; start(); } else { stop(); speed = target = BASE; draw(0); sealAll(0); }
     if (!on) { html.classList.remove('dive', 'lag'); sections.forEach((s) => s.classList.add('in')); }
   }
   toggle.textContent = motion ? 'Motion: on' : 'Motion: off';
@@ -1063,6 +1744,7 @@
     html.classList.remove('jack');
     html.classList.add('ready', 'arrived');
     setTimeout(() => html.classList.remove('arrived'), 800);
+    sealAll(500);
     watchSections();
     runFeed(6000);
   }
@@ -1074,7 +1756,8 @@
     document.body.appendChild(scr);
     const pre = scr.querySelector('pre');
     let fast = false;
-    const skip = () => { fast = true; };
+    buildTime = 2.6;
+    const skip = () => { fast = true; buildTime = 0.8; };
     scr.querySelector('button').addEventListener('click', skip);
     addEventListener('keydown', skip, { once: true });
     const wait = (ms) => (fast ? Promise.resolve() : sleep(ms));
@@ -1087,13 +1770,13 @@
       const text = document.createElement('span');
       line.append(text);
       pre.append(line);
-      for (let i = 1; i <= label.length; i++) {
+      for (let i = 3; i < label.length + 3; i += 3) {
         text.textContent = label.slice(0, i);
-        if (!fast) await sleep(Math.random() < 0.05 ? rnd(140, 380) : rnd(5, 14));
+        if (!fast) await sleep(rnd(5, 14));
       }
       if (!status) return line;
       text.textContent = label.padEnd(34, '.') + ' ';
-      await wait(rnd(150, 420));
+      await wait(rnd(50, 130));
       const s = document.createElement('span');
       s.className = cls;
       s.textContent = status;
@@ -1110,11 +1793,11 @@
     let p = 0;
     while (p < 100) {
       const loss = Math.random() < 0.14;
-      p = Math.max(0, Math.min(100, p + (loss ? -rnd(4, 9) : rnd(5, 15))));
+      p = Math.max(0, Math.min(100, p + (loss ? -rnd(4, 9) : rnd(9, 22))));
       const f = Math.round(p / 5);
       sync.textContent = `  npm install [${'█'.repeat(f)}${'░'.repeat(20 - f)}] ${String(Math.round(p)).padStart(3, ' ')}%${loss ? '  peer dep conflict, retrying' : ''}`;
       if (fast) break;
-      await sleep(loss ? rnd(220, 420) : rnd(40, 90));
+      await sleep(loss ? rnd(120, 200) : rnd(30, 60));
     }
     sync.textContent = `  npm install [${'█'.repeat(20)}] 100%  1,312 packages, one of them is left-pad`;
 
@@ -1124,7 +1807,7 @@
 
     target = 6;
     glowTarget = 1;
-    await wait(900);
+    await wait(300);
     scr.classList.add('out');
     target = BASE;
     glowTarget = 0.2;
@@ -1134,7 +1817,7 @@
   }
 
   if (html.classList.contains('jack')) jackIn();
-  else { html.classList.add('ready'); watchSections(); runFeed(8000); }
+  else { html.classList.add('ready'); sealAll(1100); watchSections(); runFeed(8000); }
 })();
 </script>
 </body>
