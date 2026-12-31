@@ -522,7 +522,7 @@
 
       <div class="hero">
         <div class="caption">
-          <p class="hint">Eight of the fifteen holes I found, one per project, all patched now. A bigger patch means a higher severity score. The two without a score are drawn small.</p>
+          <p class="hint">Eight of the sixteen holes I found, one per project, all patched now. A bigger patch means a higher severity score. The two without a score are drawn small.</p>
           <p class="breach-note" aria-hidden="true"><span class="id"></span><span class="say"></span></p>
         </div>
         <h1 class="glitch"><span>SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span></h1>
@@ -582,7 +582,7 @@
   <section id="disclosed">
     <h2>Disclosed vulnerabilities</h2>
     <p>
-      I reported these fifteen privately, and all of them are fixed and public now. The
+      I reported these sixteen privately, and all of them are fixed and public now. The
       severity comes from the project&rsquo;s own advisory. I left out reports that are still
       being fixed.
     </p>
@@ -835,6 +835,23 @@
         The maintainer&rsquo;s fix copies the tables while the lock is held. I reported this one by
         email and the project published no advisory, so the link goes to the fix and there is no
         severity.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-16">
+      <div class="score unrated"><span class="vh">Severity </span><b class="word">not rated</b><span class="muted">no score yet</span></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">google/perfetto</span>
+          <a class="pr" href="https://github.com/google/perfetto/pull/9660">#9660</a>
+          <span class="fixed">fix merged, not released yet</span>
+        </div>
+        <p class="title">A share link could overwrite or leak your local files</p>
+        <p class="body"><span class="what">What broke:</span> when Perfetto opened a trace from a share link, it
+        passed the address inside to <code>curl</code> and only checked that it wasn&rsquo;t empty. A crafted link could
+        slip in <code>curl</code> options of its own. The maintainer&rsquo;s fix accepts only Perfetto&rsquo;s own
+        storage and locks down the <code>curl</code> call. The project hasn&rsquo;t published its advisory yet, so
+        the link goes to the fix.</p>
       </div>
     </div>
 
