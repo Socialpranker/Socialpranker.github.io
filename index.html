@@ -319,7 +319,7 @@
   .score b { display: block; font-weight: 700; font-size: 6.4rem; line-height: 0.76; letter-spacing: -0.03em; }
   .score b.word { font-size: 2.7rem; line-height: 0.92; letter-spacing: 0; color: var(--muted); }
   .score span { display: block; margin-top: 0.75rem; font-size: 1.35rem; line-height: 1; }
-  .score.high b, .score.high span { color: var(--red); }
+  .score.critical b, .score.critical span, .score.high b, .score.high span { color: var(--red); }
   .score.low b, .score.low span { color: var(--muted); }
   .meter {
     display: block; height: 0.6rem; margin-top: 0.7rem;
@@ -327,7 +327,7 @@
     -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent 0 10%);
     mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent 0 10%);
   }
-  .score.high .meter { color: var(--red); }
+  .score.critical .meter, .score.high .meter { color: var(--red); }
   .score.low .meter { color: var(--muted); }
 
   .entry.fix { padding: 1.7rem 0 1.8rem; border-top: 1px solid var(--line); }
@@ -498,7 +498,7 @@
       <div class="statusbar">
         <span class="live">Engineering log</span>
         <div class="readout">
-          <span>Advisories <b>7</b></span>
+          <span>Advisories <b>14</b></span>
           <span>Fixes logged <b>6</b></span>
           <span>Merged <b>2</b></span>
           <span>Lines <b class="add">+362</b> <b class="del">-41</b></span>
@@ -509,20 +509,20 @@
 
       <nav aria-label="Disclosed vulnerabilities">
         <ul class="holes">
-          <li><a class="hole" href="#vuln-1" data-score="7.5"><span class="tag">strawberry <b>7.5</b></span></a></li>
+          <li><a class="hole" href="#vuln-1" data-score="9.1"><span class="tag">atomic-server <b>9.1</b></span></a></li>
           <li><a class="hole" href="#vuln-2" data-score="7.5"><span class="tag">strawberry <b>7.5</b></span></a></li>
-          <li><a class="hole" href="#vuln-3" data-score="6.8"><span class="tag">rclone <b>6.8</b></span></a></li>
-          <li><a class="hole" href="#vuln-4" data-score="6.2"><span class="tag">linux-pam <b>6.2</b></span></a></li>
-          <li><a class="hole" href="#vuln-5" data-score="6.1"><span class="tag">nbconvert <b>6.1</b></span></a></li>
-          <li><a class="hole" href="#vuln-6"><span class="tag">nbconvert <b class="word">medium</b></span></a></li>
-          <li><a class="hole" href="#vuln-7" data-score="3.3"><span class="tag">sudo-rs <b>3.3</b></span></a></li>
-          <li><a class="hole" href="#vuln-8"><span class="tag">libvips <b class="word">not rated</b></span></a></li>
+          <li><a class="hole" href="#vuln-4" data-score="7.5"><span class="tag">prest <b>7.5</b></span></a></li>
+          <li><a class="hole" href="#vuln-8" data-score="6.8"><span class="tag">rclone <b>6.8</b></span></a></li>
+          <li><a class="hole" href="#vuln-10" data-score="6.2"><span class="tag">linux-pam <b>6.2</b></span></a></li>
+          <li><a class="hole" href="#vuln-6"><span class="tag">poetry <b class="word">high</b></span></a></li>
+          <li><a class="hole" href="#vuln-14" data-score="3.3"><span class="tag">sudo-rs <b>3.3</b></span></a></li>
+          <li><a class="hole" href="#vuln-15"><span class="tag">libvips <b class="word">not rated</b></span></a></li>
         </ul>
       </nav>
 
       <div class="hero">
         <div class="caption">
-          <p class="hint">Eight holes I found, all patched now. A bigger patch means a higher severity score. The two without a score are drawn small.</p>
+          <p class="hint">Eight of the fifteen holes I found, one per project, all patched now. A bigger patch means a higher severity score. The two without a score are drawn small.</p>
           <p class="breach-note" aria-hidden="true"><span class="id"></span><span class="say"></span></p>
         </div>
         <h1 class="glitch"><span>SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span><span class="g-layer" aria-hidden="true">SocialPranker</span></h1>
@@ -582,12 +582,30 @@
   <section id="disclosed">
     <h2>Disclosed vulnerabilities</h2>
     <p>
-      I reported these eight privately, and all of them are fixed and public now. The
+      I reported these fifteen privately, and all of them are fixed and public now. The
       severity comes from the project&rsquo;s own advisory. I left out reports that are still
       being fixed.
     </p>
 
     <div class="entry vuln framed" id="vuln-1">
+      <div class="score critical"><span class="vh">Severity </span><b>9.1</b><span>critical</span><i class="meter" style="--s:9.1" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">ontola/atomic-server</span>
+          <a class="pr" href="https://github.com/ontola/atomic-server/security/advisories/GHSA-89cq-vh4r-f6j7">GHSA-89cq-vh4r-f6j7</a>
+          <span class="fixed">fixed in 0.42.1</span>
+        </div>
+        <p class="title">Anyone could forge an invite from the server itself</p>
+        <p class="body"><span class="what">What broke:</span> the server checked an
+        invite&rsquo;s signature with a key it fetched from the issuer&rsquo;s address, and never compared it
+        with the key written in that address. So you could sign an invite with your own key, pass it off as
+        the server&rsquo;s, and get read and write access to any document whose address you knew. Updating
+        doesn&rsquo;t remove access that was already granted this way. F1Security Team HLML reported it
+        independently.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-2">
       <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -605,7 +623,7 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-2">
+    <div class="entry vuln framed" id="vuln-3">
       <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -622,7 +640,74 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-3">
+    <div class="entry vuln framed" id="vuln-4">
+      <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">prest/prest</span>
+          <a class="pr" href="https://github.com/prest/prest/security/advisories/GHSA-x4jm-m4h7-2vr9">GHSA-x4jm-m4h7-2vr9</a>
+          <span class="fixed">fixed in 2.8.0</span>
+        </div>
+        <p class="title">Hidden columns could be read through filters</p>
+        <p class="body"><span class="what">What broke:</span> pREST turns a database into a web API
+        and can hide some columns from it. The check that protects them read filter names differently from the
+        code that builds the SQL, and skipped the ones it couldn&rsquo;t read. By filtering on a hidden column
+        and watching whether a row came back, you could work out its value piece by piece. An earlier fix for
+        the same leak had missed this. arpitjain099 and jpabeem are credited too.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-5">
+      <div class="score high"><span class="vh">Severity </span><b>7.5</b><span>high</span><i class="meter" style="--s:7.5" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">prest/prest</span>
+          <a class="pr" href="https://github.com/prest/prest/security/advisories/GHSA-p3g9-5vc2-f2f9">GHSA-p3g9-5vc2-f2f9</a>
+          <span class="fixed">fixed in 2.8.0</span>
+        </div>
+        <p class="title">The same columns leaked through grouping</p>
+        <p class="body"><span class="what">What broke:</span> the column check read each
+        <code>_groupby</code> field on its own, while PostgreSQL read them together. A quote opened in one
+        field and closed in the next hid a condition on a secret column from the check. Arithmetic inside a
+        function call got past it too, and about 31 requests were enough to read a whole number exactly.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-6">
+      <div class="score high"><span class="vh">Severity </span><b class="word">high</b><span class="muted">no score</span></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">python-poetry/poetry</span>
+          <a class="pr" href="https://github.com/python-poetry/poetry/security/advisories/GHSA-vqc6-rh9w-gvfc">GHSA-vqc6-rh9w-gvfc</a>
+          <span class="fixed">fixed in 2.5.2</span>
+        </div>
+        <p class="title">A swapped package ran its code before Poetry checked it</p>
+        <p class="body"><span class="what">What broke:</span> for packages that
+        ship as source, <code>poetry install</code> ran the build first and compared the file with the hash in
+        <code>poetry.lock</code> after that. The install failed, but the code had already run. Whoever controls
+        the package mirror could use this. Several people reported it separately, and I&rsquo;m one of the four
+        credited.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-7">
+      <div class="score high"><span class="vh">Severity </span><b class="word">high</b><span class="muted">no score</span></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">prest/prest</span>
+          <a class="pr" href="https://github.com/prest/prest/security/advisories/GHSA-rf54-gp27-88rv">GHSA-rf54-gp27-88rv</a>
+          <span class="fixed">fixed in 2.4.0</span>
+        </div>
+        <p class="title">Ten problems in one report, two of them SQL injections</p>
+        <p class="body"><span class="what">What broke:</span> the first
+        injection came through the list of columns to return, the second through HTTP headers in saved query
+        scripts. The address that runs those scripts skipped the login check even with logins turned on, so the second one
+        needed no account. The rest are gaps in access checks, a cache shared between users, and database
+        passwords showing up in logs and in <code>--help</code>.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-8">
       <div class="score medium"><span class="vh">Severity </span><b>6.8</b><span>medium</span><i class="meter" style="--s:6.8" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -639,7 +724,23 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-4">
+    <div class="entry vuln framed" id="vuln-9">
+      <div class="score medium"><span class="vh">Severity </span><b>6.5</b><span>medium</span><i class="meter" style="--s:6.5" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">ontola/atomic-server</span>
+          <a class="pr" href="https://github.com/ontola/atomic-server/security/advisories/GHSA-4cw8-qm6w-xc6q">GHSA-4cw8-qm6w-xc6q</a>
+          <span class="fixed">fixed in 0.42.2</span>
+        </div>
+        <p class="title">A redirect could replace another site&rsquo;s saved data</p>
+        <p class="body"><span class="what">What broke:</span> the server keeps
+        copies of documents from other sites under the address it asked for, even when a redirect took it to a
+        different site. If a site had a link that redirects anywhere, an attacker could use it to swap the saved
+        copy for their own. It&rsquo;s a case that an earlier fix had missed.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-10">
       <div class="score medium"><span class="vh">Severity </span><b>6.2</b><span>medium</span><i class="meter" style="--s:6.2" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -657,7 +758,7 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-5">
+    <div class="entry vuln framed" id="vuln-11">
       <div class="score medium"><span class="vh">Severity </span><b>6.1</b><span>medium</span><i class="meter" style="--s:6.1" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -672,7 +773,23 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-6">
+    <div class="entry vuln framed" id="vuln-12">
+      <div class="score medium"><span class="vh">Severity </span><b>5.8</b><span>medium</span><i class="meter" style="--s:5.8" aria-hidden="true"></i></div>
+      <div class="entry-main">
+        <div class="entry-head">
+          <span class="repo">ontola/atomic-server</span>
+          <a class="pr" href="https://github.com/ontola/atomic-server/security/advisories/GHSA-mrq9-jhpf-fjxx">GHSA-mrq9-jhpf-fjxx</a>
+          <span class="fixed">fixed in 0.42.2</span>
+        </div>
+        <p class="title">The server could be sent to addresses only it can reach</p>
+        <p class="body"><span class="what">What broke:</span> a guard stops
+        the server from fetching internal addresses, but it was skipped when the path looked like one of
+        Atomic&rsquo;s own identifiers. Nobody had to log in to use this, and part of the reply could show up in
+        the error message.</p>
+      </div>
+    </div>
+
+    <div class="entry vuln framed" id="vuln-13">
       <div class="score medium"><span class="vh">Severity </span><b class="word">medium</b><span class="muted">no score</span></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -688,7 +805,7 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-7">
+    <div class="entry vuln framed" id="vuln-14">
       <div class="score low"><span class="vh">Severity </span><b>3.3</b><span>low</span><i class="meter" style="--s:3.3" aria-hidden="true"></i></div>
       <div class="entry-main">
         <div class="entry-head">
@@ -704,7 +821,7 @@
       </div>
     </div>
 
-    <div class="entry vuln framed" id="vuln-8">
+    <div class="entry vuln framed" id="vuln-15">
       <div class="score unrated"><span class="vh">Severity </span><b class="word">not rated</b><span class="muted">no score</span></div>
       <div class="entry-main">
         <div class="entry-head">
